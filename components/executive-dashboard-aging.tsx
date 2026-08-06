@@ -113,7 +113,7 @@ function BandButton({
         {band.label}
         {selected && <span className="grid h-3 w-3 place-items-center rounded-full bg-[#2e3238] text-[0.48rem] text-white">✓</span>}
       </span>
-      <span className="mt-1.5 text-[0.82rem] font-semibold leading-[1.15] tracking-[-0.02em]" style={{ color: disabled ? "#a3a9b3" : tone.text }}>
+      <span className="mt-1.5 text-[0.82rem] font-semibold leading-[1.15] tracking-[-0.02em]" style={{ color: disabled ? "var(--ink-muted)" : tone.text }}>
         {disabled ? isQuantity ? "0 T" : isInvoices ? "0" : "₹0" : displayValue}
       </span>
       <span className="text-[0.6rem] leading-[1.4] text-[#a3a9b3]">
@@ -170,7 +170,7 @@ function InventoryAgingCard({ rows }: { rows: InventoryAgingRow[] }) {
   const suppliers = new Set(tabRows.map((row) => row.supplier).filter(Boolean)).size;
 
   return (
-    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-[18px] bg-white p-4 shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]" aria-labelledby="inventory-aging-heading">
+    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-4" aria-labelledby="inventory-aging-heading">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <h2 id="inventory-aging-heading" className="inline-flex items-center gap-2 rounded-full border border-[#ededeb] px-3 py-[5px] text-[0.79rem] font-semibold" style={{ borderColor: HAIRLINE }}>
           Inventory Ageing <span className="grid h-[13px] w-[13px] place-items-center rounded-full border border-[#a3a9b3] text-[0.52rem] font-semibold text-[#a3a9b3]">i</span>
@@ -271,7 +271,7 @@ function FinancialAgingCard({ debtors, creditors }: { debtors: FinancialAgingRow
   const parties = new Set(rows.map((row) => row.party)).size;
 
   return (
-    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-[18px] bg-white p-4 shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]" aria-labelledby="financial-aging-heading">
+    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-4" aria-labelledby="financial-aging-heading">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <h2 id="financial-aging-heading" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#ededeb] px-3 py-[5px] text-[0.79rem] font-semibold" style={{ borderColor: HAIRLINE }}>
           Financial Ageing <span className="grid h-[13px] w-[13px] place-items-center rounded-full border border-[#a3a9b3] text-[0.52rem] font-semibold text-[#a3a9b3]">i</span>

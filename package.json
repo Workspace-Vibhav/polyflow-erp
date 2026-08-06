@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "verify:interface": "node --import tsx scripts/verify-interface.ts",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",

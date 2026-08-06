@@ -55,7 +55,7 @@ export function TrendComparisonChart({
   targetLabel,
   actualLabel,
   unit = "T",
-  targetColor = "#a3a9b3",
+  targetColor = "#667068",
   actualColor = "#2e9e8b",
   attainmentTone = "coral",
 }: {
@@ -91,16 +91,15 @@ export function TrendComparisonChart({
 
   return (
     <section
-      className="rounded-[20px] border-0 bg-white p-[22px_24px] shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]"
+      className="rounded-xl border border-[var(--line)] bg-white p-[22px_24px]"
       style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif", letterSpacing: "-0.005em" }}
     >
       <div className="mb-[18px] flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#ededeb] px-[15px] py-[7px] text-[0.87rem] font-semibold text-[#212429]">
+          <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-[var(--ink)]">
             {title}
-            <span aria-hidden="true" className="grid h-[15px] w-[15px] place-items-center rounded-full border border-[#a3a9b3] text-[0.56rem] font-semibold leading-none text-[#a3a9b3]">i</span>
           </h2>
-          <p className="mt-3 max-w-[52ch] text-[0.76rem] leading-[1.5] text-[#666d78]">{description}</p>
+          <p className="mt-1.5 max-w-[52ch] text-[0.78rem] leading-[1.5] text-[var(--ink-muted)]">{description}</p>
         </div>
         {latest && (
           <div className="shrink-0 text-right">
@@ -132,7 +131,7 @@ export function TrendComparisonChart({
               })}
             </g>
 
-            <g fill="#a3a9b3" fontFamily="DM Sans, sans-serif" fontSize="10" textAnchor="end">
+            <g fill="#667068" fontFamily="DM Sans, sans-serif" fontSize="10" textAnchor="end">
               {[1, 0.75, 0.5, 0.25, 0].map((ratio) => {
                 const y = pointY(maxValue * ratio, maxValue, top, bottom, height);
                 return <text key={ratio} x={left - 8} y={y + 3}>{formatAxisValue(maxValue * ratio)}</text>;
@@ -186,7 +185,7 @@ export function TrendComparisonChart({
               );
             })}
 
-            <g fill="#a3a9b3" fontFamily="DM Sans, sans-serif" fontSize="10" textAnchor="middle">
+            <g fill="#667068" fontFamily="DM Sans, sans-serif" fontSize="10" textAnchor="middle">
               {points.map((point, index) => {
                 const x = pointX(index, points.length, left, right, width);
                 return <text key={point.label} x={x} y={height - 8}>{point.label}</text>;

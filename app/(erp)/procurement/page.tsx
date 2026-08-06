@@ -285,7 +285,7 @@ export default function ProcurementPage() {
   });
 
   return (
-    <main className="procurement-page">
+    <div className="procurement-page">
       <div className="procurement-wrap">
         <section className="procurement-panel procurement-top-panel">
           <div className="procurement-panel-head">
@@ -1008,6 +1008,6 @@ export default function ProcurementPage() {
         )}
       </section>
       </div>
-    </main>
+    </div>
   );
 }

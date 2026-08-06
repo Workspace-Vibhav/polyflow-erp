@@ -1,0 +1,47 @@
+:root {
+  --page: oklch(0.974 0.006 155) !important;
+  --panel: oklch(0.974 0.006 155) !important;
+  --card: oklch(1 0 0) !important;
+  --ink: oklch(0.245 0.018 160) !important;
+  --ink-2: oklch(0.475 0.018 160) !important;
+  --ink-3: oklch(0.5 0.016 160) !important;
+  --hair: oklch(0.88 0.01 155) !important;
+  --rest: oklch(0.82 0.012 155) !important;
+  --slate: oklch(0.245 0.018 160) !important;
+  --teal: oklch(0.47 0.088 165) !important;
+  --teal-wash: oklch(0.925 0.035 165) !important;
+  --amber: oklch(0.56 0.115 75) !important;
+  --amber-wash: oklch(0.95 0.045 75) !important;
+  --coral: oklch(0.5 0.16 27) !important;
+  --coral-wash: oklch(0.94 0.035 27) !important;
+  --blue: oklch(0.47 0.08 245) !important;
+  --blue-wash: oklch(0.94 0.025 245) !important;
+  --shadow-card: 0 0 0 1px oklch(0 0 0 / .07), 0 1px 2px -1px oklch(0 0 0 / .06) !important;
+}
+
+html { background: var(--page); }
+body { background: var(--page) !important; font-family: "DM Sans", system-ui, sans-serif !important; font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1500px !important; padding: 18px !important; }
+.panel, .page { border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
+.card, .pane { border: 0 !important; border-radius: 12px !important; box-shadow: var(--shadow-card) !important; }
+.pill { border: 0 !important; border-radius: 0 !important; padding: 0 !important; font-size: 1rem !important; letter-spacing: -.015em; }
+.pill i { display: none !important; }
+.btn, .tabs, .chipsel, .seg, .in, input, select, textarea { border-radius: 8px !important; }
+.btn { min-height: 40px; padding: 8px 14px !important; transition-property: background-color, border-color, scale !important; transition-duration: 150ms !important; }
+.btn:active { scale: .96; }
+.btn-dark { background: var(--teal) !important; border-color: var(--teal) !important; }
+.btn-dark:hover { background: oklch(0.4 0.075 165) !important; }
+.in, input, select, textarea { min-height: 40px; }
+:focus-visible { outline: 2px solid var(--teal) !important; outline-offset: 3px !important; }
+table { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 12px !important; }
+  .card, .pane { border-radius: 10px !important; }
+  .btn { min-height: 44px; }
+  input, select, textarea, .in { min-height: 44px; font-size: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

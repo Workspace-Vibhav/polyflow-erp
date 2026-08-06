@@ -1,0 +1,18 @@
+route	status	viewport	h1	horizontal_overflow
+/dashboard	200	390x844	Executive dashboard	no
+/sales-planning	200	390x844	Sales planning	no
+/mrp	200	390x844	MRP & supply	no
+/production-planning	200	390x844	Production planning	no
+/procurement	200	390x844	Procurement	no
+/receiving	200	390x844	Receiving & aging	no
+/factory-inventory	200	390x844	Factory inventory	no
+/production-execution	200	390x844	Production entry	no
+/machine-dashboard	200	390x844	Machines	no
+/inventory	200	390x844	Inventory ledger	no
+/inventory-visualization	200	390x844	Warehouse racks	no
+/reports	200	390x844	Reports	no
+/integrations	200	390x844	Integrations	no
+/email-outbox	200	390x844	Email outbox	no
+/settings	200	390x844	Settings	no
+mobile_drawer	closed	390x844	focus returned to Open navigation	no
+dashboard	200	1440x1000	Executive dashboard	no

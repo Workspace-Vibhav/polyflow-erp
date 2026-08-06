@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Factory } from "lucide-react";
+import { ArrowRight, Factory } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,21 +30,39 @@ export default function LoginPage() {
     router.refresh();
   }
 
-  return <main className="flex min-h-screen items-center justify-center bg-slate-950 p-5">
-    <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
-      <div className="mb-7 flex items-center gap-3">
-        <span className="rounded-2xl bg-blue-600 p-3 text-white"><Factory size={24}/></span>
-        <div><div className="text-xl font-black">PolyFlow ERP</div><div className="text-xs text-slate-500">Manufacturing control system</div></div>
+  return <main className="login-page">
+    <div className="login-brand-panel">
+      <div className="login-brand-lockup">
+        <span className="login-brand-icon"><Factory aria-hidden="true" size={22} strokeWidth={1.7}/></span>
+        <span><strong>PolyFlow</strong><small>Operations ERP</small></span>
       </div>
-      <h1 className="text-2xl font-black">Welcome back</h1>
-      <p className="mt-1 text-sm text-slate-500">Sign in to sales, planning, procurement, stores, and production.</p>
-      {error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</div>}
-      <form onSubmit={submit} className="mt-6 space-y-4">
-        <div><label className="label">Email</label><input className="input" type="email" name="email" defaultValue="admin@polyflow.local" required/></div>
-        <div><label className="label">Password</label><input className="input" type="password" name="password" defaultValue="demo123" required/></div>
-        <button className="btn-primary w-full" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button>
-      </form>
-      <p className="mt-5 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Demo administrator: admin@polyflow.local / demo123</p>
+      <div>
+        <p className="login-eyebrow">Manufacturing, connected</p>
+        <h2>Run the plant from one clear operating view.</h2>
+        <p>Plan demand, secure materials, track every lot, and keep production moving without losing the thread.</p>
+      </div>
+      <div className="login-signal-row" aria-label="Operational areas">
+        <span>Planning</span><span>Inventory</span><span>Production</span>
+      </div>
+    </div>
+
+    <div className="login-form-panel">
+      <div className="login-form-wrap">
+        <div className="login-mobile-brand"><Factory aria-hidden="true" size={18}/><span>PolyFlow</span></div>
+        <p className="login-eyebrow">Secure workspace</p>
+        <h1>Welcome back</h1>
+        <p className="login-form-intro">Sign in to continue to your operations workspace.</p>
+        {error && <div role="alert" className="login-error">{error}</div>}
+        <form onSubmit={submit} className="mt-8 space-y-5">
+          <div><label htmlFor="email" className="label">Email address</label><input id="email" className="input" type="email" name="email" autoComplete="username" defaultValue="admin@polyflow.local" required/></div>
+          <div><label htmlFor="password" className="label">Password</label><input id="password" className="input" type="password" name="password" autoComplete="current-password" defaultValue="demo123" required/></div>
+          <button className="btn-primary w-full gap-2" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+            {!busy && <ArrowRight aria-hidden="true" size={17} strokeWidth={1.8}/>}
+          </button>
+        </form>
+        <p className="login-demo">Demo access <span>admin@polyflow.local</span> <span>demo123</span></p>
+      </div>
     </div>
   </main>;
 }

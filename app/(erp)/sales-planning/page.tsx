@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Plus, RefreshCw, CalendarRange, X } from "@/components/icons";
+import { PageHeader } from "@/components/page-header";
 
 type Grade = { id: string; code: string; name: string };
 type Line = {
@@ -75,17 +76,13 @@ const percent = (actual: number, target: number) => target > 0 ? Math.min(100, (
 const dateOnly = (value: string) => new Date(value).toISOString().slice(0, 10);
 
 const HAIRLINE = "#EDEDEB";
-const CARD_SHADOW = "0 1px 2px rgba(24,28,34,.04), 0 8px 24px rgba(24,28,34,.05)";
 
 function formatTon(value: number) {
   return `${value.toFixed(1)} T`;
 }
 
 function InfoPill({ label }: { label: string }) {
-  return <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-[7px] text-[0.79rem] font-semibold" style={{ borderColor: HAIRLINE }}>
-    {label}
-    <span className="grid h-[15px] w-[15px] place-items-center rounded-full border text-[0.56rem] font-semibold text-[#A3A9B3]" style={{ borderColor: "#A3A9B3" }}>i</span>
-  </span>;
+  return <span className="text-[1rem] font-semibold tracking-[-0.015em] text-[var(--ink)]">{label}</span>;
 }
 
 function MetricTabs({
@@ -402,8 +399,19 @@ export default function SalesPlanningPage() {
     <div className="space-y-5">
       {error && <div className="rounded-xl bg-[#FBEAE9] p-4 text-sm font-semibold text-[#C33D3A]" role="alert">{error}</div>}
 
-      {active ? <div className="grid min-w-0 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="min-w-0 rounded-[26px] bg-[#F6F6F4] p-[18px] sm:p-[26px]">
+      {active ? <>
+        <PageHeader
+          title={`${monthLabel(active.month)} master plan`}
+          description="Finished-goods stock is applied once per grade, so shared inventory is never counted twice."
+          actions={<>
+            <button type="button" onClick={() => act({ action: active.status === "DRAFT" ? "freeze" : "reopen", salesPlanId: active.id })} className="btn-secondary">
+              {active.status === "DRAFT" ? "Freeze plan" : "Reopen draft"}
+            </button>
+            <button type="button" onClick={() => setControlsOpen(true)} className="btn-primary">New plan</button>
+          </>}
+        />
+        <div className="grid min-w-0 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <section className="min-w-0">
           <div className="flex flex-wrap items-start gap-x-10 gap-y-3 px-1 pb-[22px]">
             <div>
               <div className="text-[0.64rem] font-semibold uppercase tracking-[0.15em] text-[#A3A9B3]">Production target</div>
@@ -419,7 +427,7 @@ export default function SalesPlanningPage() {
           </div>
 
           <div className="space-y-4">
-            <section className="rounded-[20px] bg-white p-[22px_24px]" style={{ boxShadow: CARD_SHADOW }} aria-labelledby="plan-math-heading">
+            <section className="rounded-xl border border-[var(--line)] bg-white p-[22px_24px]" aria-labelledby="plan-math-heading">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="plan-math-heading"><InfoPill label="Plan Math" /></h2>
                 <MetricTabs
@@ -457,7 +465,7 @@ export default function SalesPlanningPage() {
               </div>
             </section>
 
-            <section className="rounded-[20px] bg-white p-[22px_24px]" style={{ boxShadow: CARD_SHADOW }} aria-labelledby="needs-attention-heading">
+            <section className="rounded-xl border border-[var(--line)] bg-white p-[22px_24px]" aria-labelledby="needs-attention-heading">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="needs-attention-heading"><InfoPill label="Needs Attention" /></h2>
                 <MetricTabs options={["Not started"]} active="Not started" />
@@ -476,23 +484,8 @@ export default function SalesPlanningPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-[26px] bg-[#F6F6F4] p-[18px] sm:p-[26px]">
-          <div className="flex flex-col gap-4 px-1 pb-[22px] sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="text-[1.32rem] font-semibold tracking-[-0.02em]">{monthLabel(active.month)} Master Plan</h1>
-              <p className="mt-1 max-w-[44ch] text-[0.79rem] leading-[1.5] text-[#666D78]">Finished-goods stock is applied once per grade, so a grade sold by two people is never counted twice.</p>
-            </div>
-            <div className="flex shrink-0 gap-2.5">
-              <button type="button" onClick={() => act({ action: active.status === "DRAFT" ? "freeze" : "reopen", salesPlanId: active.id })} className="rounded-full border bg-white px-[18px] py-[9px] text-[0.81rem] font-semibold transition-[border-color,background-color,transform] duration-150 hover:border-[#A3A9B3] active:scale-[0.96]" style={{ borderColor: HAIRLINE }}>
-                {active.status === "DRAFT" ? "Freeze plan" : "Reopen draft"}
-              </button>
-              <button type="button" onClick={() => setControlsOpen(true)} className="rounded-full border border-[#2E3238] bg-[#2E3238] px-[18px] py-[9px] text-[0.81rem] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1B1E22] active:scale-[0.96]">
-                New plan
-              </button>
-            </div>
-          </div>
-
-          <section className="mb-4 rounded-[20px] bg-white p-[22px_24px]" style={{ boxShadow: CARD_SHADOW }} aria-labelledby="pace-heading">
+        <section className="min-w-0">
+          <section className="mb-5 rounded-xl border border-[var(--line)] bg-white p-[22px_24px]" aria-labelledby="pace-heading">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 id="pace-heading"><InfoPill label="Pace" /></h2>
               <MetricTabs options={["This month", "Rolling 90d"]} active={paceRange} onChange={(value) => setPaceRange(value as "This month" | "Rolling 90d")} />
@@ -507,7 +500,7 @@ export default function SalesPlanningPage() {
             </div>
           </section>
 
-          <section className="rounded-[20px] bg-white p-[22px_24px]" style={{ boxShadow: CARD_SHADOW }} aria-labelledby="grades-heading">
+          <section className="rounded-xl border border-[var(--line)] bg-white p-[22px_24px]" aria-labelledby="grades-heading">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 id="grades-heading"><InfoPill label="Grades" /></h2>
               <MetricTabs options={["Grade wise", "Person wise"]} active={viewMode === "grade" ? "Grade wise" : "Person wise"} onChange={(value) => setViewMode(value === "Grade wise" ? "grade" : "person")} />
@@ -542,7 +535,7 @@ export default function SalesPlanningPage() {
             </div>
           </section>
         </section>
-      </div> : <div className="rounded-[26px] bg-[#F6F6F4] p-8 text-sm text-[#666D78]">{loading ? "Loading sales plans…" : "No sales plan available yet."}</div>}
+      </div></> : <div className="rounded-xl border border-[var(--line)] bg-white p-8 text-sm text-[var(--ink-muted)]">{loading ? "Loading sales plans…" : "No sales plan available yet."}</div>}
 
       {controlsOpen && <div className="space-y-5">
         <div className="flex items-center justify-between rounded-2xl bg-[#F6F6F4] px-5 py-4">

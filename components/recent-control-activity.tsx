@@ -168,15 +168,14 @@ export function RecentControlActivity({ logs, totalCount = logs.length, today }:
   }, [visibleLogs]);
 
   return (
-    <section className="mt-5 rounded-[26px] bg-[#f6f6f4] p-[26px]" style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif", letterSpacing: "-0.005em" }}>
-      <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]">
+    <section className="mt-8" style={{ fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif", letterSpacing: "-0.005em" }}>
+      <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
         <div className="flex flex-wrap items-start justify-between gap-4 px-6 pb-4 pt-5">
           <div>
-            <h2 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#ededeb] px-[15px] py-[7px] text-[0.87rem] font-semibold text-[#212429]">
+            <h2 className="text-[1rem] font-semibold tracking-[-0.015em] text-[var(--ink)]">
               Recent Control Activity
-              <span aria-hidden="true" className="grid h-[15px] w-[15px] place-items-center rounded-full border border-[#a3a9b3] text-[0.56rem] font-semibold leading-none text-[#a3a9b3]">i</span>
             </h2>
-            <p className="mt-3 text-[0.76rem] text-[#666d78]">Audited changes across planning and operations.</p>
+            <p className="mt-1.5 text-[0.78rem] text-[var(--ink-muted)]">Audited changes across planning and operations.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <FilterChip label="User" value={user} onChange={setUser} options={[{ value: "", label: "All users" }, ...userOptions]} />

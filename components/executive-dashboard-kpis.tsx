@@ -17,9 +17,9 @@ function DashboardKpiCard({ kpi }: { kpi: DashboardKpi }) {
   const { icon: Icon, iconClassName } = toneStyles[kpi.tone];
 
   return (
-    <article className="relative rounded-[18px] bg-white px-[22px] py-5 shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]">
+    <article className="dashboard-summary-item relative min-w-0 px-4 py-5 sm:px-5">
       <div className="mb-4 flex items-start justify-between">
-        <div className={`grid h-9 w-9 place-items-center rounded-[10px] ${iconClassName}`}>
+        <div className={`grid h-8 w-8 place-items-center rounded-lg ${iconClassName}`}>
           <Icon aria-hidden="true" size={17} strokeWidth={1.5} />
         </div>
         {kpi.badge && (
@@ -28,14 +28,14 @@ function DashboardKpiCard({ kpi }: { kpi: DashboardKpi }) {
           </span>
         )}
       </div>
-      <div className="text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#a3a9b3]">
+      <div className="text-[0.67rem] font-semibold uppercase tracking-[0.1em] text-[var(--ink-faint)]">
         {kpi.label}
       </div>
-      <div className="mt-1.5 text-[1.72rem] font-semibold leading-[1.05] tracking-[-0.03em] text-[#212429] tabular-nums">
+      <div className="mt-1.5 text-[1.65rem] font-semibold leading-[1.05] tracking-[-0.035em] text-[var(--ink)] tabular-nums">
         {kpi.value}
-    <span className="ml-1 text-[0.92rem] font-normal text-[#a3a9b3]">{kpi.unit}</span>
+        <span className="ml-1 text-[0.92rem] font-normal text-[var(--ink-muted)]">{kpi.unit}</span>
       </div>
-      <div className="mt-2 text-[0.73rem] leading-[1.45] text-[#666d78]">{kpi.subtitle}</div>
+      <div className="mt-2 text-[0.75rem] leading-[1.45] text-[var(--ink-muted)]">{kpi.subtitle}</div>
     </article>
   );
 }
@@ -44,25 +44,25 @@ export function ExecutiveDashboardKpis({ kpis }: { kpis: DashboardKpi[] }) {
   return (
     <section
       aria-labelledby="executive-dashboard-heading"
-      className="mb-6 rounded-[26px] bg-[#f6f6f4] p-[26px]"
+      className="mb-8"
       style={{
         fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
         letterSpacing: "-0.005em",
       }}
     >
-      <header className="px-1.5 pb-[22px]">
+      <header className="border-b border-[var(--line)] pb-6">
         <h1
           id="executive-dashboard-heading"
-          className="text-[1.5rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[#212429]"
+          className="text-balance text-[1.75rem] font-bold leading-[1.15] tracking-[-0.035em] text-[var(--ink)]"
         >
           Executive dashboard
         </h1>
-        <p className="mt-[5px] max-w-[72ch] text-[0.79rem] leading-[1.5] text-[#666d78]">
+        <p className="mt-2 max-w-[68ch] text-pretty text-[0.92rem] leading-[1.55] text-[var(--ink-muted)]">
           A management view of demand, production performance, machine availability, aging exposure, and operational exceptions.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4">
+      <div className="dashboard-summary-grid mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-white">
         {kpis.map((kpi) => (
           <DashboardKpiCard key={kpi.key} kpi={kpi} />
         ))}

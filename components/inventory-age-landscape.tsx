@@ -139,7 +139,7 @@ export function InventoryAgeLandscape() {
           : `${ITEM_TYPES.find((type) => type.id === selection.type)?.name || "Stock"} · ${selection.bucket === 5 ? "older than 180 days" : `${AGE_BUCKETS[selection.bucket]} days`}`;
 
   return (
-    <main className="inventory-age-page">
+    <div className="inventory-age-page">
       <div className="inventory-age-wrap">
         <section className="inventory-age-panel">
           <header className="inventory-age-panel-head">
@@ -281,6 +281,6 @@ export function InventoryAgeLandscape() {
           </section>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

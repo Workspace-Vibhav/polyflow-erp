@@ -263,8 +263,8 @@ export default async function DashboardPage() {
 
       <MachineFleetWheel model={machineFleet} dates={sevenDays} periodLabel={monthLabel(dashboardMonth)} />
 
-      <section className="mt-5 rounded-[26px] bg-[#f6f6f4] p-[18px] sm:p-[26px]" aria-label="Dashboard performance and ageing">
-        <div className="grid gap-4 md:grid-cols-2">
+      <section className="mt-8" aria-label="Dashboard performance and ageing">
+        <div className="grid gap-5 md:grid-cols-2">
           <TrendComparisonChart
             title="Production Performance"
             description="Monthly approved production plan compared with recorded shop-floor output."

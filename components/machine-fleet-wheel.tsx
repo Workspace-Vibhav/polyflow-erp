@@ -106,7 +106,7 @@ function WheelMachine({ machine, index, machineCount }: { machine: MachineFleetM
         <title>{`${machine.code} · ${formatNumber(machine.actualTon)} of ${formatNumber(machine.targetTon)} T this week (${formatNumber(machine.attainmentPct, 0)}%)`}</title>
       </line>
       <text x={label.x} y={label.y - 5} fill="#212429" fontSize="13" fontWeight="600" fontFamily="DM Sans, sans-serif" textAnchor={anchor}>{machine.code}</text>
-      <text x={label.x} y={label.y + 11} fill="#8f969f" fontSize="11" fontFamily="DM Sans, sans-serif" textAnchor={anchor}>{`${formatNumber(machine.actualTon, 0)} / ${formatNumber(machine.targetTon, 0)} T`}</text>
+      <text x={label.x} y={label.y + 11} fill="#667068" fontSize="11" fontFamily="DM Sans, sans-serif" textAnchor={anchor}>{`${formatNumber(machine.actualTon, 0)} / ${formatNumber(machine.targetTon, 0)} T`}</text>
     </g>
   );
 }
@@ -121,7 +121,7 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
   const dateRange = weekStart && weekEnd ? `${formatDay(weekStart)} to ${formatDay(weekEnd)}` : "the selected week";
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[26px] border-0 bg-[#f6f6f4] p-5 shadow-none" aria-labelledby="machine-fleet-title">
+    <section className="mt-8 overflow-hidden rounded-xl border border-[var(--line)] bg-white p-5 shadow-none" aria-labelledby="machine-fleet-title">
       <div className="flex flex-wrap items-start justify-between gap-4 px-1 pb-5">
         <div>
           <h2 id="machine-fleet-title" className="text-[1.35rem] font-semibold tracking-tight text-[#212429]">Machine fleet · last 7 days</h2>
@@ -142,7 +142,7 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="overflow-x-auto rounded-[20px] bg-white p-2 shadow-[0_1px_2px_rgba(24,28,34,.04),0_8px_24px_rgba(24,28,34,.05)]">
+        <div className="overflow-x-auto rounded-lg bg-white p-2">
           {model.machines.length ? (
             <svg className="h-auto min-w-[720px] w-full" viewBox="0 0 940 900" role="img" aria-labelledby="machine-wheel-description">
               <title id="machine-wheel-description">Machine wheel: each spoke is a machine, seven dots show the last seven days by status, and the bar at each tip shows weekly attainment.</title>
@@ -151,10 +151,10 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
               ))}
               {model.machines.map((machine, index) => <WheelMachine key={machine.id} machine={machine} index={index} machineCount={model.machines.length} />)}
               <circle cx={CENTER.x} cy={CENTER.y} r="104" fill="white" stroke="#ededeb" strokeWidth="1" />
-              <text x={CENTER.x} y={CENTER.y - 38} textAnchor="middle" fill="#a3a9b3" fontSize="11" fontWeight="700" fontFamily="DM Sans, sans-serif" letterSpacing="1.2">7-DAY OUTPUT</text>
+              <text x={CENTER.x} y={CENTER.y - 38} textAnchor="middle" fill="#667068" fontSize="11" fontWeight="700" fontFamily="DM Sans, sans-serif" letterSpacing="1.2">7-DAY OUTPUT</text>
               <text x={CENTER.x} y={CENTER.y + 7} textAnchor="middle" fill="#212429" fontSize="30" fontWeight="700" fontFamily="DM Sans, sans-serif">{formatNumber(model.totalActualTon, 0)} T</text>
               <text x={CENTER.x} y={CENTER.y + 30} textAnchor="middle" fill="#666d78" fontSize="12" fontFamily="DM Sans, sans-serif">of {formatNumber(model.totalTargetTon, 0)} T planned</text>
-              <text x={CENTER.x} y={CENTER.y + 51} textAnchor="middle" fill="#8f969f" fontSize="10.5" fontFamily="DM Sans, sans-serif">{`${counts.RUNNING} running · ${counts.IDLE} idle · ${counts.BREAKDOWN} down · ${formatNumber(model.attainmentPct, 0)}%`}</text>
+              <text x={CENTER.x} y={CENTER.y + 51} textAnchor="middle" fill="#667068" fontSize="11" fontFamily="DM Sans, sans-serif">{`${counts.RUNNING} running · ${counts.IDLE} idle · ${counts.BREAKDOWN} down · ${formatNumber(model.attainmentPct, 0)}%`}</text>
             </svg>
           ) : (
             <div className="flex min-h-[420px] items-center justify-center text-sm text-[#666d78]">No machines have been configured.</div>
@@ -162,7 +162,7 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
         </div>
 
         <aside className="flex flex-col gap-4" aria-label="Machine fleet guidance and exceptions">
-          <section className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(24,28,34,.04),0_8px_24px_rgba(24,28,34,.05)]">
+          <section className="rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] p-5">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ededeb] px-3.5 py-1.5 text-sm font-semibold text-[#212429]">Read the wheel <i className="grid h-4 w-4 place-items-center rounded-full border border-[#a3a9b3] text-[10px] font-semibold not-italic text-[#8f969f]" aria-hidden="true">i</i></div>
             <div className="text-xs leading-6 text-[#666d78]">
               <div className="flex gap-2 border-t border-[#ededeb] py-2 first:border-t-0 first:pt-0"><span className="w-5 shrink-0 text-[#a3a9b3]">→</span><span><b className="font-semibold text-[#212429]">Inner to outer</b> is {dateRange} — the latest day sits at the rim.</span></div>
@@ -172,8 +172,8 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
             </div>
           </section>
 
-          <section className="rounded-[20px] bg-white p-5 shadow-[0_1px_2px_rgba(24,28,34,.04),0_8px_24px_rgba(24,28,34,.05)]">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ededeb] px-3.5 py-1.5 text-sm font-semibold text-[#212429]">Drag on the week <i className="grid h-4 w-4 place-items-center rounded-full border border-[#a3a9b3] text-[10px] font-semibold not-italic text-[#8f969f]" aria-hidden="true">i</i></div>
+          <section className="rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] p-5">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ededeb] px-3.5 py-1.5 text-sm font-semibold text-[#212429]">Weekly exceptions <i className="grid h-4 w-4 place-items-center rounded-full border border-[#a3a9b3] text-[10px] font-semibold not-italic text-[#8f969f]" aria-hidden="true">i</i></div>
             <div>
               {topExceptions.map((machine) => (
                 <div key={machine.id} className="flex items-center justify-between gap-3 border-t border-[#ededeb] py-2.5 first:border-t-0 first:pt-0">

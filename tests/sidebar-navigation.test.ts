@@ -1,24 +1,43 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { SIDEBAR_ITEMS, isSidebarItemActive } from "../lib/sidebar-navigation";
+import {
+  getSidebarItem,
+  SIDEBAR_ITEMS,
+  SIDEBAR_SECTIONS,
+  isSidebarItemActive,
+} from "../lib/sidebar-navigation";
 
 test("sidebar exposes the ERP navigation links", () => {
   assert.deepEqual(
     SIDEBAR_ITEMS.map(({ href, label }) => [href, label]),
     [
       ["/dashboard", "Dashboard"],
-      ["/sales-planning", "Sales Planning"],
-      ["/mrp", "MRP & Others"],
-      ["/production-planning", "Production"],
+      ["/sales-planning", "Sales planning"],
+      ["/mrp", "MRP & supply"],
+      ["/production-planning", "Production planning"],
       ["/procurement", "Procurement"],
-      ["/receiving", "Inventory Aging"],
-      ["/factory-inventory", "Factory Inventory"],
-      ["/production-execution", "Production Entry"],
-      ["/machine-dashboard", "14-Machine Dashboard"],
+      ["/receiving", "Receiving & aging"],
+      ["/factory-inventory", "Factory inventory"],
+      ["/production-execution", "Production entry"],
+      ["/machine-dashboard", "Machines"],
+      ["/inventory", "Inventory ledger"],
+      ["/inventory-visualization", "Warehouse racks"],
       ["/reports", "Reports"],
+      ["/integrations", "Integrations"],
+      ["/email-outbox", "Email outbox"],
+      ["/settings", "Settings"],
     ],
   );
+  assert.equal(SIDEBAR_ITEMS.length, 15);
+  assert.equal(new Set(SIDEBAR_ITEMS.map((item) => item.href)).size, 15);
+  assert.deepEqual(SIDEBAR_SECTIONS.map((section) => section.label), [
+    "Overview",
+    "Planning",
+    "Operations",
+    "Inventory",
+    "Insights & system",
+  ]);
 });
 
 test("sidebar active state supports nested routes without matching unrelated paths", () => {
@@ -28,4 +47,5 @@ test("sidebar active state supports nested routes without matching unrelated pat
     true,
   );
   assert.equal(isSidebarItemActive("/settings", "/reports"), false);
+  assert.equal(getSidebarItem("/inventory-visualization")?.label, "Warehouse racks");
 });
