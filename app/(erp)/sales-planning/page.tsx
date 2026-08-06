@@ -62,7 +62,7 @@ type ViewMode = "grade" | "person";
 
 async function fetchSalesPlanningData(): Promise<SalesPlanningData> {
   const response = await fetch("/api/sales-plans", { cache: "no-store" });
-  const data = await response.json();
+  const data = await response.json() as any;
   if (!response.ok) throw new Error(data.error || "Unable to load sales planning data");
   return {
     plans: data.plans || [],
@@ -364,7 +364,7 @@ export default function SalesPlanningPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) {
       setError(data.error || "Operation failed");
       return false;

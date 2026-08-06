@@ -62,7 +62,7 @@ export default function InventoryVisualizationPage() {
     setError("");
     try {
       const response = await fetch("/api/inventory/racks", { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as any;
       if (!response.ok) throw new Error(data.error || "Warehouse layout could not be loaded");
       setRacks(data.racks || []);
       setUnassignedLots(data.unassignedLots || []);
@@ -106,7 +106,7 @@ export default function InventoryVisualizationPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ inventoryLotId: selectedLotId, rackSlotId: selectedSlotId }),
       });
-      const data = await response.json();
+      const data = await response.json() as any;
       if (!response.ok) throw new Error(data.error || "Inventory could not be moved");
       setMessage("Inventory location updated successfully.");
       setSelectedLotId("");

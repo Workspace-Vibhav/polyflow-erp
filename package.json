@@ -12,12 +12,17 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:migrate-data": "tsx scripts/migrate-existing-data.ts"
+    "db:migrate-data": "tsx scripts/migrate-existing-data.ts",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv worker-configuration.d.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.2",
+    "@prisma/adapter-d1": "^6.19.3",
     "@prisma/client": "^6.12.0",
     "bcryptjs": "^3.0.2",
     "fflate": "^0.8.2",
@@ -37,7 +42,8 @@
     "prisma": "^6.12.0",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "wrangler": "^4.119.0"
   },
   "overrides": {
     "postcss": "8.5.23",

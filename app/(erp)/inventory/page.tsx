@@ -118,7 +118,7 @@ export default function InventoryPage() {
     setError("");
     try {
       const response = await fetch("/api/inventory", { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as any;
       if (!response.ok) throw new Error(data.error || "Inventory could not be loaded");
       setLots(data.lots || []);
       setMovements(data.movements || []);

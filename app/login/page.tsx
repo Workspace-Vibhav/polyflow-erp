@@ -19,7 +19,7 @@ export default function LoginPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
     });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) {
       setError(data.error || "Sign in failed");
       setBusy(false);

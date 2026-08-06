@@ -1,8 +1,6 @@
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
-
 const grades = [
   ["G1", "PP General Purpose Injection", "Injection Molding", "General purpose homopolymer for household items, crates, caps", 5, "Standard grade", "PP Homopolymer", "White", 3],
   ["G2", "PP Film Grade", "Film", "Biaxially oriented PP film for packaging and lamination", 4.5, "High clarity", "PP Homopolymer", "Natural", 2],
@@ -53,7 +51,7 @@ const salesLines = [
   ["Priya Singh", "G7", 5, "2026-08-28", "East", "Medical containers"],
 ] as const;
 
-async function main() {
+export async function seed(prisma: PrismaClient) {
   await prisma.auditLog.deleteMany();
   await prisma.customerCredit.deleteMany();
   await prisma.outboundEmail.deleteMany();
@@ -430,12 +428,17 @@ async function main() {
     ],
   });
 
-  console.log("Seed complete. Login: admin@polyflow.local / demo123");
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-}).finally(async () => {
-  await prisma.$disconnect();
-});
+if (process.env.NODE_ENV !== "production") {
+  const prisma = new PrismaClient();
+  seed(prisma)
+    .then(() => console.log("Seed complete. Login: admin@polyflow.local / demo123"))
+    .catch((error) => {
+      console.error(error);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

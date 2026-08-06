@@ -28,7 +28,7 @@ export default function EmailOutboxPage() {
   async function load() {
     setError("");
     const response = await fetch("/api/email-outbox", { cache: "no-store" });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) {
       setError(data.error || "Outbox could not be loaded.");
       return;
@@ -49,7 +49,7 @@ export default function EmailOutboxPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ emailId }),
     });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) setError(data.error || "Email delivery failed.");
     await load();
     setBusy("");

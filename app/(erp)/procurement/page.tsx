@@ -130,7 +130,7 @@ export default function ProcurementPage() {
 
   async function load() {
     const response = await fetch("/api/procurement/rfqs", { cache: "no-store" });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) {
       setError(data.error || "Procurement data could not be loaded.");
       return;
@@ -161,7 +161,7 @@ export default function ProcurementPage() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) setError(data.error || "Operation failed.");
     else {
       if (message) setSuccess(message);
@@ -253,7 +253,7 @@ export default function ProcurementPage() {
         quantityKg: form.get("quantityKg"),
       }),
     });
-    const data = await response.json();
+    const data = await response.json() as any;
     if (!response.ok) setError(data.error || "Optimization failed.");
     else setMix(data);
     setBusy("");

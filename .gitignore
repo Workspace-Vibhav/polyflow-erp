@@ -1,9 +1,12 @@
 node_modules
 .next
+.open-next
+.wrangler
 .env*
 !.env.example
 *.log
 *.tsbuildinfo
+worker-configuration.d.ts
 prisma/dev.db
 prisma/dev.db-journal
 .DS_Store

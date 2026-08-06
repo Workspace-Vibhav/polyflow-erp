@@ -76,7 +76,7 @@ export function InventoryAgeLandscape() {
     let mounted = true;
     fetch("/api/inventory", { cache: "no-store" })
       .then((response) => response.json())
-      .then((data) => {
+      .then((data: any) => {
         if (mounted) setLots(data.lots || []);
       })
       .catch(() => {

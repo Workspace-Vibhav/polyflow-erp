@@ -1,12 +1,17 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { prisma } from "@/lib/db";
 
 export const SESSION_COOKIE = "polyflow_session";
 const sessionSeconds = 60 * 60 * 12;
 
 function secret() {
-  return process.env.SESSION_SECRET || "polyflow-local-demo-secret";
+  try {
+    return getCloudflareContext().env.SESSION_SECRET || "polyflow-local-demo-secret";
+  } catch {
+    return process.env.SESSION_SECRET || "polyflow-local-demo-secret";
+  }
 }
 
 function signature(payload: string) {
@@ -43,7 +48,7 @@ export async function getCurrentUser() {
 export const sessionCookieOptions = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: process.env.COOKIE_SECURE === "true",
+  secure: process.env.NODE_ENV === "production" || process.env.COOKIE_SECURE === "true",
   path: "/",
   maxAge: sessionSeconds,
 };
