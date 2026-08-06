@@ -129,8 +129,8 @@ export default function InventoryVisualizationPage() {
       </>}
     />
 
-    {error && <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</div>}
-    {message && <div className="mb-4 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</div>}
+    {error && <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700" role="alert">{error}</div>}
+    {message && <div className="mb-4 rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700" role="status">{message}</div>}
 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <div className="card p-5"><div className="text-xs font-black uppercase tracking-wide text-slate-500">Warehouse Racks</div><div className="mt-2 text-2xl font-black">{racks.length}</div><div className="text-xs text-slate-500">{zones.length} zones · {slots.length} slots</div></div>
@@ -146,15 +146,15 @@ export default function InventoryVisualizationPage() {
       </div>
       <form onSubmit={assign} className="mt-4 grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
         <div>
-          <label className="label">Inventory lot</label>
-          <select className="input" value={selectedLotId} onChange={(event) => setSelectedLotId(event.target.value)} required>
+          <label className="label" htmlFor="inventory-lot">Inventory lot</label>
+          <select id="inventory-lot" className="input" value={selectedLotId} onChange={(event) => setSelectedLotId(event.target.value)} required>
             <option value="">Select inventory lot</option>
             {allLots.map((lot) => <option key={lot.id} value={lot.id}>{lot.material?.code || lot.gradeCode || lot.itemName} · {lot.batchLot} · {formatNumber(lot.quantityKg)} kg</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Destination rack slot</label>
-          <select className="input" value={selectedSlotId} onChange={(event) => setSelectedSlotId(event.target.value)} required>
+          <label className="label" htmlFor="destination-rack-slot">Destination rack slot</label>
+          <select id="destination-rack-slot" className="input" value={selectedSlotId} onChange={(event) => setSelectedSlotId(event.target.value)} required>
             <option value="">Select destination slot</option>
             {slots.map((slot) => <option key={slot.id} value={slot.id}>{slot.rack.code} / {slot.code} · Zone {slot.rack.zone}, Aisle {slot.rack.aisle} · {formatNumber(slot.availableKg)} kg free</option>)}
           </select>
@@ -169,8 +169,8 @@ export default function InventoryVisualizationPage() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div><h2 className="text-lg font-black">Rack-wise Layout</h2><p className="text-xs text-slate-500">Higher levels appear first; bays run left to right.</p></div>
         <div>
-          <label className="label">Filter by zone</label>
-          <select className="input min-w-44" value={zone} onChange={(event) => setZone(event.target.value)}>
+          <label className="label" htmlFor="warehouse-zone">Filter by zone</label>
+          <select id="warehouse-zone" className="input min-w-44" value={zone} onChange={(event) => setZone(event.target.value)}>
             <option value="ALL">All warehouse zones</option>
             {zones.map((value) => <option value={value} key={value}>Zone {value}</option>)}
           </select>
@@ -192,7 +192,13 @@ export default function InventoryVisualizationPage() {
                   <div className="mt-0.5 text-xs text-slate-500">Aisle {rack.aisle}{rack.description ? ` · ${rack.description}` : ""}</div>
                 </div>
               </div>
-              <div className="text-right"><div className="font-black">{formatNumber(rackOccupied)} / {formatNumber(rackCapacity)} kg</div><div className="text-xs text-slate-500">{formatNumber(rackCapacity ? rackOccupied / rackCapacity * 100 : 0)}% occupied</div></div>
+              <div className="min-w-44 text-right">
+                <div className="font-black">{formatNumber(rackOccupied)} / {formatNumber(rackCapacity)} kg</div>
+                <div className="text-xs text-slate-500">{formatNumber(rackCapacity ? rackOccupied / rackCapacity * 100 : 0)}% occupied · {rack.slots.filter((slot) => slot.occupiedKg === 0).length} empty slots</div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={`${rack.code} utilization`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(rackCapacity ? rackOccupied / rackCapacity * 100 : 0)}>
+                  <div className="h-full rounded-full bg-blue-600" style={{ width: `${Math.min(100, rackCapacity ? rackOccupied / rackCapacity * 100 : 0)}%` }}/>
+                </div>
+              </div>
             </div>
             <div className="space-y-3 overflow-x-auto p-5">
               {levels.map((level) => <div className="flex min-w-max items-stretch gap-3" key={level}>
@@ -201,7 +207,7 @@ export default function InventoryVisualizationPage() {
                   const style = utilizationStyle(slot.utilizationPct);
                   return <div className={`w-64 shrink-0 rounded-xl border bg-white p-3 ${style.border}`} key={slot.id}>
                     <div className="flex items-start justify-between gap-2">
-                      <div><div className="font-black text-slate-900">{slot.code}</div><div className="text-[11px] text-slate-500">Bay {slot.bayNo} · Level {slot.levelNo}</div></div>
+                      <div><div className="font-black text-slate-900">{slot.code}</div><div className="text-[11px] text-slate-500">{formatNumber(slot.availableKg)} kg free</div></div>
                       <div className={`text-xs font-black ${style.text}`}>{formatNumber(slot.utilizationPct)}%</div>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${style.bar}`} style={{ width: `${Math.min(100, slot.utilizationPct)}%` }}/></div>
@@ -219,7 +225,7 @@ export default function InventoryVisualizationPage() {
             </div>
           </article>;
         })}
-        {!filteredRacks.length && <div className="card p-10 text-center text-sm text-slate-500">{loading ? "Loading warehouse layout…" : "No warehouse racks found for this zone."}</div>}
+        {!filteredRacks.length && <div className="card p-10 text-center text-sm text-slate-500" role="status">{loading ? "Loading warehouse layout…" : "No warehouse racks found for this zone."}</div>}
       </div>
     </section>
 

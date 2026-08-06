@@ -165,6 +165,8 @@ export function InventoryAgeLandscape() {
               </span>
             </div>
 
+            <p className="inventory-age-scroll-cue">Swipe or scroll to see every age band <span aria-hidden="true">→</span></p>
+            <div className="inventory-age-matrix-scroll" tabIndex={0} aria-label="Scrollable stock age distribution">
             <div className="inventory-age-matrix">
               <span />
               {AGE_BUCKETS.map((bucket, index) => (
@@ -172,6 +174,7 @@ export function InventoryAgeLandscape() {
                   type="button"
                   key={bucket}
                   className={`inventory-age-matrix-heading ${selection.type === null && selection.bucket === index ? "is-selected" : ""}`}
+                  aria-pressed={selection.type === null && selection.bucket === index}
                   onClick={() => setSelection({ type: null, bucket: index })}
                 >
                   {bucket}
@@ -186,6 +189,7 @@ export function InventoryAgeLandscape() {
                   <button
                     type="button"
                     className={`inventory-age-row-heading ${selection.bucket === null && selection.type === row.type.id ? "is-selected" : ""}`}
+                    aria-pressed={selection.bucket === null && selection.type === row.type.id}
                     onClick={() => setSelection({ type: row.type.id, bucket: null })}
                   >
                     <span className="inventory-age-dot" style={{ background: row.type.dot }} />
@@ -199,6 +203,7 @@ export function InventoryAgeLandscape() {
                         type="button"
                         key={`${row.type.id}-${bucket}`}
                         className={`inventory-age-cell ${selection.type === row.type.id && selection.bucket === bucket ? "is-selected" : ""}`}
+                        aria-pressed={selection.type === row.type.id && selection.bucket === bucket}
                         style={{
                           background: `rgba(${color.rgb}, ${alpha.toFixed(2)})`,
                           color: alpha > 0.55 ? "#fff" : color.text,
@@ -228,6 +233,7 @@ export function InventoryAgeLandscape() {
               ))}
               <span className="inventory-age-column-total inventory-age-grand-total">{(totalKg / 1000).toFixed(1)} T</span>
             </div>
+            </div>
 
             <div className="inventory-age-footer">
               <span>Values in tonnes · lot counts beneath</span>
@@ -237,12 +243,13 @@ export function InventoryAgeLandscape() {
 
           <section className="inventory-age-card inventory-age-lot-card">
             <div className="inventory-age-filter-head">
-              <span className="inventory-age-filter-summary">
+              <span className="inventory-age-filter-summary" role="status" aria-live="polite">
                 {filterLabel} · <b>{filteredLots.length} {filteredLots.length === 1 ? "lot" : "lots"} · {tonnes(filteredKg)} T</b>
               </span>
               <button
                 type="button"
                 className="inventory-age-clear"
+                aria-pressed={selection.type === null && selection.bucket === null}
                 onClick={() => setSelection({ type: null, bucket: null })}
               >
                 Show all lots
@@ -262,7 +269,7 @@ export function InventoryAgeLandscape() {
                       </span>
                       <span className="inventory-age-lot-name">
                         {lot.material?.code || lot.batchLot}
-                        <small>{lot.itemName}</small>
+                        <span className="mt-0.5 block text-xs font-normal text-[var(--inventory-ink-2)]">{lot.itemName}</span>
                       </span>
                       <span className="inventory-age-quantity">{formatKg(lot.quantityKg)} kg</span>
                       <span className="inventory-age-age-chip" style={{ background: color.wash, color: color.text }}>
@@ -274,7 +281,7 @@ export function InventoryAgeLandscape() {
                 })}
               </div>
             ) : (
-              <div className="inventory-age-none">
+              <div className="inventory-age-none" role="status">
                 {loading ? "Loading inventory lots…" : "No lots in this slice."}
               </div>
             )}

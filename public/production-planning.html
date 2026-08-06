@@ -74,7 +74,9 @@ button,select{font-family:inherit;font-size:inherit;cursor:pointer;color:inherit
 .meta .m{font-size:.75rem;color:var(--ink-3)}
 .meta .m b{color:var(--ink-2);font-weight:600}
 .meta .sep{width:1px;height:12px;background:var(--rest)}
-.meta .warn-note{font-size:.75rem;color:#B27716;display:inline-flex;align-items:center;gap:6px}
+.meta .warn-note{flex:1 0 100%;font-size:.84rem;font-weight:600;color:#8A5600;background:var(--amber-wash);border-left:4px solid var(--amber);border-radius:10px;padding:11px 13px;display:inline-flex;align-items:center;gap:8px}
+.meta .warn-note svg{width:16px;height:16px;flex:0 0 auto}
+.meta .st.ok{background:#F2F3F1;color:var(--ink-2);font-weight:500}
 
 /* Generating state demo */
 .demo-label{font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:26px 6px 12px}
@@ -135,15 +137,14 @@ button,select{font-family:inherit;font-size:inherit;cursor:pointer;color:inherit
     </div>
 
     <div class="meta">
+      <span class="warn-note" role="alert">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L11 10H1L6 1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 4.5V7M6 8.6v.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Approved with 0 allocations &middot; nothing will reach the shop floor
+      </span>
       <span class="st ok">Approved</span>
       <span class="m">Generated <b>30 Jul, 1:51 pm</b></span>
       <span class="sep"></span>
       <span class="m">by <b>System Administrator</b></span>
-      <span class="sep"></span>
-      <span class="warn-note">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L11 10H1L6 1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 4.5V7M6 8.6v.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        Approved with 0 allocations &middot; nothing will reach the shop floor
-      </span>
     </div>
   </div>
 

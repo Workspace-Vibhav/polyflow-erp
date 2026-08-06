@@ -104,22 +104,22 @@ function BandButton({
       disabled={disabled}
       aria-pressed={selected}
       onClick={onClick}
-      className={`relative flex min-h-[92px] flex-col rounded-[10px] border-[1.5px] px-2 py-2 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.96] disabled:active:scale-100 ${
+      className={`relative flex min-h-[84px] flex-col rounded-lg border px-3 py-2.5 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.96] disabled:active:scale-100 ${
         selected ? "border-[#212429] shadow-[0_0_0_2px_rgba(33,36,41,0.1)]" : "border-[#ededeb]"
       } ${disabled ? "cursor-default border-[#f1f1ee] bg-[#fcfcfa]" : "bg-white hover:border-[#a3a9b3]"} ${selected ? "" : disabled ? "" : ""}`}
       style={disabled ? undefined : { backgroundColor: tone.wash }}
     >
-      <span className="flex items-start justify-between gap-1 text-[0.62rem] font-semibold leading-[1.2] text-[#666d78]">
+      <span className="flex items-start justify-between gap-1 text-xs font-semibold leading-[1.25] text-[var(--ink-muted)]">
         {band.label}
         {selected && <span className="grid h-3 w-3 place-items-center rounded-full bg-[#2e3238] text-[0.48rem] text-white">✓</span>}
       </span>
-      <span className="mt-1.5 text-[0.82rem] font-semibold leading-[1.15] tracking-[-0.02em]" style={{ color: disabled ? "var(--ink-muted)" : tone.text }}>
+      <span className="mt-1.5 text-sm font-semibold leading-[1.15] tracking-[-0.02em]" style={{ color: disabled ? "var(--ink-muted)" : tone.text }}>
         {disabled ? isQuantity ? "0 T" : isInvoices ? "0" : "₹0" : displayValue}
       </span>
-      <span className="text-[0.6rem] leading-[1.4] text-[#a3a9b3]">
+      <span className="text-xs leading-[1.4] text-[var(--ink-muted)]">
         {count ? `${count} ${countLabel}${count === 1 ? "" : "s"}` : "none"}
       </span>
-      {!isInvoices && count > 0 && <span className="text-[0.58rem] leading-[1.3] text-[#a3a9b3]">{((total / (maximum || 1)) * 100).toFixed(1)}%</span>}
+      {!isInvoices && count > 0 && <span className="text-xs leading-[1.3] text-[var(--ink-muted)]">{((total / (maximum || 1)) * 100).toFixed(1)}%</span>}
       <span className="mt-auto h-[3px] overflow-hidden rounded-[2px] bg-[#f0f0ee]">
         <span className="block h-full rounded-[2px]" style={{ width: `${disabled ? 2 : meterValue}%`, backgroundColor: disabled ? "#e2e3e0" : tone.hue }} />
       </span>
@@ -170,18 +170,16 @@ function InventoryAgingCard({ rows }: { rows: InventoryAgingRow[] }) {
   const suppliers = new Set(tabRows.map((row) => row.supplier).filter(Boolean)).size;
 
   return (
-    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-4" aria-labelledby="inventory-aging-heading">
+    <section className="flex flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-5" aria-labelledby="inventory-aging-heading">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <h2 id="inventory-aging-heading" className="inline-flex items-center gap-2 rounded-full border border-[#ededeb] px-3 py-[5px] text-[0.79rem] font-semibold" style={{ borderColor: HAIRLINE }}>
-          Inventory Ageing <span className="grid h-[13px] w-[13px] place-items-center rounded-full border border-[#a3a9b3] text-[0.52rem] font-semibold text-[#a3a9b3]">i</span>
-        </h2>
+        <h2 id="inventory-aging-heading" className="text-base font-semibold tracking-[-0.02em]">Inventory ageing</h2>
         <div className="ml-auto shrink-0 text-right">
           <div className="text-[1.06rem] font-semibold tracking-[-0.025em]">{metric === "quantity" ? `${formatNumber(totalKg / 1000, 1)} T` : formatCurrency(totalValue)}</div>
           <div className="text-[0.82rem] font-semibold">{metric === "quantity" ? formatCurrency(totalValue) : `${formatNumber(totalKg / 1000, 1)} T`}</div>
           <div className="mt-px text-[0.65rem] text-[#a3a9b3]">· {tabRows.length} lot{tabRows.length === 1 ? "" : "s"}</div>
         </div>
       </div>
-      <p className="mt-[7px] text-[0.7rem] leading-[1.4] text-[#666d78]">Available {tab === "RAW_MATERIAL" ? "raw-material" : "finished-goods"} inventory grouped by the age of each active lot.</p>
+      <p className="mt-1 text-sm leading-6 text-[var(--ink-muted)]">Available {tab === "RAW_MATERIAL" ? "raw-material" : "finished-goods"} inventory grouped by the age of each active lot.</p>
 
       <div className="mt-[9px] flex gap-4 border-b border-[#ededeb]" style={{ borderColor: HAIRLINE }}>
         {(["RAW_MATERIAL", "FINISHED_GOODS"] as const).map((value) => (
@@ -204,7 +202,7 @@ function InventoryAgingCard({ rows }: { rows: InventoryAgingRow[] }) {
       </div>
 
       <div className="mt-2">
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
           {summaries.map((summary, index) => (
             <BandButton
               key={summary.key}
@@ -223,10 +221,12 @@ function InventoryAgingCard({ rows }: { rows: InventoryAgingRow[] }) {
         </div>
       </div>
 
-      <div className="mt-[11px] flex min-h-0 flex-1 flex-col border-t border-[#ededeb] pt-[9px]" style={{ borderColor: HAIRLINE }}>
+      <details key={selectedBand?.key ?? "all"} className="mt-4 border-t border-[var(--line)] pt-3">
+        <summary className="cursor-pointer text-sm font-semibold text-[var(--ink)]">View lot details</summary>
+      <div className="mt-3 flex min-h-0 flex-1 flex-col">
         <div className="flex shrink-0 items-baseline justify-between gap-2">
           <div><span className="text-[0.76rem] font-semibold">{tab === "RAW_MATERIAL" ? "Raw material" : "Finished goods"} · {selectedBand?.label || "all ages"}</span> <span className="text-[0.72rem] text-[#666d78]"><b className="text-[#212429]">{formatNumber(visibleKg / 1000, 1)} T</b> · {formatCurrency(visibleValue)} · {visibleRows.length} lot{visibleRows.length === 1 ? "" : "s"}</span></div>
-          {selectedBand ? <button type="button" onClick={() => setSelected(null)} className="border-0 bg-transparent px-1 text-[0.68rem] font-semibold text-[#2e9e8b] hover:underline">Clear</button> : <span className="text-[0.65rem] text-[#a3a9b3]">Select a column to filter</span>}
+          {selectedBand ? <button type="button" onClick={() => setSelected(null)} className="border-0 bg-transparent px-1 text-xs font-semibold text-[var(--accent)] hover:underline">Clear</button> : <span className="text-xs text-[var(--ink-muted)]">Select an age band to filter</span>}
         </div>
         <div className="mt-1.5 min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[650px] border-collapse text-left">
@@ -249,6 +249,7 @@ function InventoryAgingCard({ rows }: { rows: InventoryAgingRow[] }) {
           {!visibleRows.length && <div className="p-5 text-center text-[0.72rem] text-[#a3a9b3]">No active stock in this ageing bucket.</div>}
         </div>
       </div>
+      </details>
     </section>
   );
 }
@@ -271,18 +272,16 @@ function FinancialAgingCard({ debtors, creditors }: { debtors: FinancialAgingRow
   const parties = new Set(rows.map((row) => row.party)).size;
 
   return (
-    <section className="flex min-h-[470px] flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-4" aria-labelledby="financial-aging-heading">
+    <section className="flex flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-white p-5" aria-labelledby="financial-aging-heading">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <h2 id="financial-aging-heading" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#ededeb] px-3 py-[5px] text-[0.79rem] font-semibold" style={{ borderColor: HAIRLINE }}>
-          Financial Ageing <span className="grid h-[13px] w-[13px] place-items-center rounded-full border border-[#a3a9b3] text-[0.52rem] font-semibold text-[#a3a9b3]">i</span>
-        </h2>
+        <h2 id="financial-aging-heading" className="text-base font-semibold tracking-[-0.02em]">Financial ageing</h2>
         <div className="ml-auto shrink-0 text-right">
           <div className="text-[1.06rem] font-semibold tracking-[-0.025em]">{formatCurrency(overdue)}</div>
           <div className="text-[0.82rem] font-semibold text-[#c33d3a]">overdue</div>
           <div className="mt-px text-[0.65rem] text-[#a3a9b3]">· +{formatCurrency(notDue)} not due · {rows.length} {unit}s</div>
         </div>
       </div>
-      <p className="mt-[7px] text-[0.7rem] leading-[1.4] text-[#666d78]">Outstanding {tab === "debtor" ? "customer" : "supplier"} balances grouped by days overdue from their due date.</p>
+      <p className="mt-1 text-sm leading-6 text-[var(--ink-muted)]">Outstanding {tab === "debtor" ? "customer" : "supplier"} balances grouped by days overdue from their due date.</p>
 
       <div className="mt-[9px] flex gap-4 border-b border-[#ededeb]" style={{ borderColor: HAIRLINE }}>
         {(["debtor", "creditor"] as const).map((value) => (
@@ -301,7 +300,7 @@ function FinancialAgingCard({ debtors, creditors }: { debtors: FinancialAgingRow
       </div>
 
       <div className="mt-2">
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
           {summaries.map((summary, index) => (
             <BandButton
               key={summary.key}
@@ -320,10 +319,12 @@ function FinancialAgingCard({ debtors, creditors }: { debtors: FinancialAgingRow
         </div>
       </div>
 
-      <div className="mt-[11px] flex min-h-0 flex-1 flex-col border-t border-[#ededeb] pt-[9px]" style={{ borderColor: HAIRLINE }}>
+      <details key={selectedBand?.key ?? "all"} className="mt-4 border-t border-[var(--line)] pt-3">
+        <summary className="cursor-pointer text-sm font-semibold text-[var(--ink)]">View balance details</summary>
+      <div className="mt-3 flex min-h-0 flex-1 flex-col">
         <div className="flex shrink-0 items-baseline justify-between gap-2">
           <div><span className="text-[0.76rem] font-semibold">{tab === "debtor" ? "Debtors" : "Creditors"} · {selectedBand?.label || "all"}{selectedBand && selectedBand.key !== "not-due" ? " overdue" : ""}</span> <span className="text-[0.72rem] text-[#666d78]"><b className="text-[#212429]">{formatCurrency(visibleTotal)}</b> · {visibleRows.length} {unit}{visibleRows.length === 1 ? "" : "s"} · {new Set(visibleRows.map((row) => row.party)).size} {partyUnit}{new Set(visibleRows.map((row) => row.party)).size === 1 ? "" : "s"}</span></div>
-          {selectedBand ? <button type="button" onClick={() => setSelected(null)} className="border-0 bg-transparent px-1 text-[0.68rem] font-semibold text-[#2e9e8b] hover:underline">Clear</button> : <span className="text-[0.65rem] text-[#a3a9b3]">Select a column to filter</span>}
+          {selectedBand ? <button type="button" onClick={() => setSelected(null)} className="border-0 bg-transparent px-1 text-xs font-semibold text-[var(--accent)] hover:underline">Clear</button> : <span className="text-xs text-[var(--ink-muted)]">Select an age band to filter</span>}
         </div>
         <div className="mt-1.5 min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[720px] border-collapse text-left">
@@ -345,6 +346,7 @@ function FinancialAgingCard({ debtors, creditors }: { debtors: FinancialAgingRow
           {!visibleRows.length && <div className="p-5 text-center text-[0.72rem] text-[#a3a9b3]">Nothing outstanding in this ageing bucket.</div>}
         </div>
       </div>
+      </details>
     </section>
   );
 }
@@ -358,10 +360,31 @@ export function ExecutiveDashboardAging({
   debtors: FinancialAgingRow[];
   creditors: FinancialAgingRow[];
 }) {
+  const [view, setView] = useState<"inventory" | "financial">("inventory");
+
   return (
-    <>
-      <InventoryAgingCard rows={inventoryRows} />
-      <FinancialAgingCard debtors={debtors} creditors={creditors} />
-    </>
+    <section className="col-span-full" aria-label="Ageing analysis">
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <div>
+          <h2 className="m-0 text-lg font-semibold tracking-[-0.025em]">Ageing exposure</h2>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">Review one ledger at a time; select a band only when you need the underlying records.</p>
+        </div>
+        <div className="flex rounded-lg border border-[var(--line)] bg-white p-1" role="tablist" aria-label="Ageing ledger">
+          {(["inventory", "financial"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={view === value}
+              onClick={() => setView(value)}
+              className={`min-h-9 rounded-md px-3 text-sm font-semibold ${view === value ? "bg-[var(--rail)] text-white" : "text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)]"}`}
+            >
+              {value === "inventory" ? "Inventory" : "Financial"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === "inventory" ? <InventoryAgingCard rows={inventoryRows} /> : <FinancialAgingCard debtors={debtors} creditors={creditors} />}
+    </section>
   );
 }

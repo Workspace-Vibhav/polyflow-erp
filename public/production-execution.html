@@ -61,7 +61,7 @@ textarea.in{resize:vertical;min-height:66px}
 .suffix{position:relative}
 .suffix .in{padding-right:40px}
 .suffix .sx{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:.74rem;color:var(--ink-3);pointer-events:none}
-.formfoot{margin-top:18px}
+.formfoot{display:flex;justify-content:flex-end;margin-top:18px}
 
 /* KPI row */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -126,30 +126,30 @@ tbody tr:hover td{background:#FBFBFA}
   <div class="grid">
 
     <!--   Record form   -->
-    <div class="card">
+    <form class="card" id="productionEntryForm">
       <div class="card-head" style="margin-bottom:0">
         <div>
           <span class="pill">Record Shift Production <i>i</i></span>
           <div class="card-sub">Raw materials are deducted by recipe percentage and finished goods are credited in one transaction.</div>
         </div>
-        <button class="btn btn-dark">Save production entry</button>
       </div>
 
       <div class="formgrid">
-        <div class="f c2"><label for="dt">Date</label><input class="in" id="dt" type="date" value="2026-07-30"></div>
-        <div class="f c2"><label for="sh">Shift</label><select class="in" id="sh"><option>A &ndash; 06&ndash;14</option><option>B &ndash; 14&ndash;22</option><option>C &ndash; 22&ndash;06</option></select></div>
-        <div class="f c4"><label for="mc">Machine</label><select class="in" id="mc"><option>M-01 &middot; Injection Line 1</option><option>M-02 &middot; Film &amp; Fiber</option><option>M-03 &middot; Compounding</option></select></div>
-        <div class="f c4"><label for="gr">Grade</label><select class="in" id="gr"><option>G7 &middot; PP Random Copolymer</option><option>G5 &middot; Talc Filled</option><option>G3 &middot; Fiber / Textile</option></select></div>
+        <div class="f c2"><label for="dt">Date</label><input class="in" id="dt" name="productionDate" type="date" value="2026-07-30"></div>
+        <div class="f c2"><label for="sh">Shift</label><select class="in" id="sh" name="shift"><option>A &ndash; 06&ndash;14</option><option>B &ndash; 14&ndash;22</option><option>C &ndash; 22&ndash;06</option></select></div>
+        <div class="f c4"><label for="mc">Machine</label><select class="in" id="mc" name="machine"><option>M-01 &middot; Injection Line 1</option><option>M-02 &middot; Film &amp; Fiber</option><option>M-03 &middot; Compounding</option></select></div>
+        <div class="f c4"><label for="gr">Grade</label><select class="in" id="gr" name="grade"><option>G7 &middot; PP Random Copolymer</option><option>G5 &middot; Talc Filled</option><option>G3 &middot; Fiber / Textile</option></select></div>
 
-        <div class="f c2"><label for="im">Input material</label><div class="suffix"><input class="in" id="im" inputmode="numeric" placeholder="2,000"><span class="sx">kg</span></div></div>
-        <div class="f c2"><label for="op">Output</label><div class="suffix"><input class="in" id="op" inputmode="numeric" placeholder="1,820"><span class="sx">kg</span></div></div>
-        <div class="f c2"><label for="bc">Bag count</label><input class="in" id="bc" inputmode="numeric" placeholder="73"></div>
-        <div class="f c2"><label for="bw">Bag weight</label><div class="suffix"><input class="in" id="bw" inputmode="numeric" value="25"><span class="sx">kg</span></div></div>
-        <div class="f c4"><label for="sv">Supervisor</label><input class="in" id="sv" value="Vikram Singh"></div>
+        <div class="f c2"><label for="im">Input material</label><div class="suffix"><input class="in" id="im" name="inputKg" inputmode="numeric" placeholder="2,000"><span class="sx">kg</span></div></div>
+        <div class="f c2"><label for="op">Output</label><div class="suffix"><input class="in" id="op" name="outputKg" inputmode="numeric" placeholder="1,820"><span class="sx">kg</span></div></div>
+        <div class="f c2"><label for="bc">Bag count</label><input class="in" id="bc" name="bagCount" inputmode="numeric" placeholder="73"></div>
+        <div class="f c2"><label for="bw">Bag weight</label><div class="suffix"><input class="in" id="bw" name="bagWeightKg" inputmode="numeric" value="25"><span class="sx">kg</span></div></div>
+        <div class="f c4"><label for="sv">Supervisor</label><input class="in" id="sv" name="supervisor" autocomplete="name" value="Vikram Singh"></div>
 
-        <div class="f c12"><label for="nt">Notes</label><input class="in" id="nt" placeholder="Startup waste, changeover, trial run&hellip;"></div>
+        <div class="f c12"><label for="nt">Notes</label><input class="in" id="nt" name="notes" placeholder="Startup waste, changeover, trial run&hellip;"></div>
       </div>
-    </div>
+      <div class="formfoot"><button class="btn btn-dark" type="submit">Save production entry</button></div>
+    </form>
 
     <!--   Right column   -->
     <div class="rcol">
@@ -230,5 +230,8 @@ tbody tr:hover td{background:#FBFBFA}
 </section>
 
 </div>
+<script>
+document.getElementById('productionEntryForm').addEventListener('submit',function(event){event.preventDefault();});
+</script>
 </body>
 </html>

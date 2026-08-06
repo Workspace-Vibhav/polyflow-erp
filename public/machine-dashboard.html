@@ -153,7 +153,19 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .autoline .v.bad{color:#C33D3A}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;font-size:.8rem;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
-@media (max-width:1080px){.cols{grid-template-columns:1fr}.ws-b{grid-template-columns:1fr}}
+@media (max-width:1080px){
+  .cols{grid-template-columns:190px minmax(0,1fr)}
+  .cols>nav{grid-column:1;grid-row:1 / span 2}
+  .cols>main,.cols>aside{grid-column:2}
+  .pane-h,.filters button,.mrow .mst,.stchip,.sec .sh,.src,.hval,.hday,.htoggle,.act .aa button,.f label,.autobox .bh{font-size:.8rem}
+  .mrow .mid,.mrow .att,.ws-h .latest,.pv,.ent .et,.ent .es,.ent .esup,.act .at,.act .as,.act-ok{font-size:.8rem}
+}
+@media (max-width:720px){
+  .cols{grid-template-columns:1fr}
+  .cols>nav,.cols>main,.cols>aside{grid-column:1;grid-row:auto}
+  .ws-b{grid-template-columns:1fr}
+}
+@media (min-width:721px) and (max-width:800px){.ws-b{grid-template-columns:1fr}}
 </style>
 <link href="/workspace-foundation.css" rel="stylesheet">
 </head>

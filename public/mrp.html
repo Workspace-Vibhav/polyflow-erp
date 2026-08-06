@@ -34,15 +34,6 @@ button,select{font-family:inherit;font-size:inherit;cursor:pointer}
 svg{display:block}
 .u{color:var(--ink-3);font-weight:400}
 
-/* -- Nav -- */
-.nav{display:none}
-.logo{font-weight:600;letter-spacing:.14em;font-size:.86rem}
-.nav-links{display:flex;gap:32px}
-.nav-links a{text-decoration:none;font-size:.85rem;color:var(--ink-3);font-weight:500}
-.nav-links a:hover{color:var(--ink-2)}
-.nav-links a.on{color:var(--ink);font-weight:600}
-.signout{font-size:.85rem;color:var(--ink-3);text-decoration:none}
-
 .wrap{max-width:none;margin:0 auto;padding:16px 14px 36px;display:flex;flex-direction:column;gap:20px}
 .panel{background:transparent;border-radius:0;padding:0}
 .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:0 6px 22px;flex-wrap:wrap}
@@ -134,7 +125,6 @@ svg{display:block}
 
 @media (max-width:1080px){
   .wrap{padding:16px 14px 36px}
-  .nav-links{display:none}
   .kpis{grid-template-columns:1fr 1fr}
   .kpi.flow-arrow::after{display:none}
   .inputs,.duo{grid-template-columns:1fr}
@@ -235,19 +225,6 @@ svg{display:block}
 <link href="/workspace-foundation.css" rel="stylesheet">
 </head>
 <body>
-
-<nav class="nav">
-  <div class="logo">POLYFLOW</div>
-  <div class="nav-links">
-    <a href="#">Dashboard</a>
-    <a href="#">Sales Planning</a>
-    <a href="#" class="on">MRP</a>
-    <a href="#">Production</a>
-    <a href="#">Inventory</a>
-    <a href="#">Reports</a>
-  </div>
-  <a class="signout" href="#">Sign out</a>
-</nav>
 
 <div class="wrap">
   <section class="panel">

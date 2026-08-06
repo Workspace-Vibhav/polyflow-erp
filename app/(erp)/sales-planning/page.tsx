@@ -535,7 +535,10 @@ export default function SalesPlanningPage() {
             </div>
           </section>
         </section>
-      </div></> : <div className="rounded-xl border border-[var(--line)] bg-white p-8 text-sm text-[var(--ink-muted)]">{loading ? "Loading sales plans…" : "No sales plan available yet."}</div>}
+      </div></> : <div>
+        <PageHeader title="Sales planning" description="Build monthly commitments and carry one approved demand picture into materials and production." />
+        <div className="rounded-xl border border-[var(--line)] bg-white p-8 text-sm text-[var(--ink-muted)]" role="status">{loading ? "Loading sales plans…" : "No sales plan available yet."}</div>
+      </div>}
 
       {controlsOpen && <div className="space-y-5">
         <div className="flex items-center justify-between rounded-2xl bg-[#F6F6F4] px-5 py-4">
@@ -546,13 +549,13 @@ export default function SalesPlanningPage() {
         <section className="card p-5">
           <h2 className="font-bold">Create Monthly Plan</h2>
           <form onSubmit={createPlan} className="mt-4 space-y-3">
-            <div><label className="label">Plan month</label><input className="input" name="month" type="month" required /></div>
-            <div><label className="label">Plan name</label><input className="input" name="name" placeholder="September 2026 Master Sales Plan" required /></div>
+            <div><label className="label" htmlFor="sales-plan-month">Plan month</label><input id="sales-plan-month" className="input" name="month" type="month" required /></div>
+            <div><label className="label" htmlFor="sales-plan-name">Plan name</label><input id="sales-plan-name" className="input" name="name" placeholder="September 2026 Master Sales Plan" required /></div>
             <button className="btn-primary w-full"><Plus size={15} className="mr-2 inline" />Create Draft</button>
           </form>
           <div className="mt-6 border-t border-slate-200 pt-5">
-            <label className="label">Open plan</label>
-            <select className="input" value={active?.id || ""} onChange={(event) => setSelected(event.target.value)}>
+            <label className="label" htmlFor="open-sales-plan">Open plan</label>
+            <select id="open-sales-plan" className="input" value={active?.id || ""} onChange={(event) => setSelected(event.target.value)}>
               {plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.month} · {plan.name}</option>)}
             </select>
           </div>
@@ -574,21 +577,16 @@ export default function SalesPlanningPage() {
         {active?.status === "DRAFT" && <section className="card p-5">
           <div className="mb-4"><h2 className="font-bold">Add Sales Commitment</h2><p className="text-xs text-slate-500">Each line rolls into both pivot views and downstream MRP.</p></div>
           <form onSubmit={addLine} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div><label className="label">Salesperson</label><input className="input" name="salesperson" required /></div>
-            <div><label className="label">Grade</label><select className="input" name="gradeId" required>{grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.code} · {grade.name}</option>)}</select></div>
-            <div><label className="label">Quantity (Ton)</label><input className="input" name="quantityTon" type="number" step="0.01" min="0.01" required /></div>
-            <div><label className="label">Delivery date</label><input className="input" name="deliveryDate" type="date" required /></div>
-            <div><label className="label">Region</label><input className="input" name="customerRegion" /></div><div><label className="label">Customer</label><input className="input" name="customerName" /></div>
-            <div className="md:col-span-2"><label className="label">Notes</label><input className="input" name="notes" /></div>
+            <div><label className="label" htmlFor="commitment-salesperson">Salesperson</label><input id="commitment-salesperson" className="input" name="salesperson" required /></div>
+            <div><label className="label" htmlFor="commitment-grade">Grade</label><select id="commitment-grade" className="input" name="gradeId" required>{grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.code} · {grade.name}</option>)}</select></div>
+            <div><label className="label" htmlFor="commitment-quantity">Quantity (Ton)</label><input id="commitment-quantity" className="input" name="quantityTon" type="number" step="0.01" min="0.01" required /></div>
+            <div><label className="label" htmlFor="commitment-delivery-date">Delivery date</label><input id="commitment-delivery-date" className="input" name="deliveryDate" type="date" required /></div>
+            <div><label className="label" htmlFor="commitment-region">Region</label><input id="commitment-region" className="input" name="customerRegion" /></div><div><label className="label" htmlFor="commitment-customer">Customer</label><input id="commitment-customer" className="input" name="customerName" /></div>
+            <div className="md:col-span-2"><label className="label" htmlFor="commitment-notes">Notes</label><input id="commitment-notes" className="input" name="notes" /></div>
             <div className="xl:col-span-4"><button className="btn-primary"><CalendarRange size={15} className="mr-2 inline" />Add Commitment</button></div>
           </form>
         </section>}
       </div>}
-      <iframe
-        title="Add Sales Commitment"
-        src="/sales-commitment.html"
-        className="mt-6 block h-[780px] min-h-[780px] w-full border-0"
-      />
     </div>
   );
 

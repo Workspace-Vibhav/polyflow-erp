@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { StatusPill } from "@/components/status-pill";
-import { Warehouse, Boxes, PackageCheck, RefreshCw, Download, ChevronRight } from "@/components/icons";
+import { Warehouse, Boxes, PackageCheck, RefreshCw, Download } from "@/components/icons";
 import { formatNumber } from "@/lib/format";
 
 type RackSlot = {
@@ -149,7 +149,7 @@ export default function InventoryPage() {
       </>}
     />
 
-    {error && <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</div>}
+    {error && <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700" role="alert">{error}</div>}
 
     <div className="grid gap-4 sm:grid-cols-3">
       {[
@@ -179,7 +179,6 @@ export default function InventoryPage() {
           <h2 className="font-bold">Current Stock &amp; Location</h2>
           <p className="text-xs text-slate-500">Exact rack and slot are shown for warehouse retrieval.</p>
         </div>
-        <Link href="/inventory-visualization" className="flex items-center text-xs font-black text-blue-600 hover:text-blue-700">Open rack view <ChevronRight size={14}/></Link>
       </div>
       <div className="table-wrap">
         <table className="erp-table">
@@ -197,15 +196,19 @@ export default function InventoryPage() {
               <td><b>{formatNumber(lot.quantityKg)} kg</b></td>
               <td>{new Date(lot.updatedAt).toLocaleString()}</td>
             </tr>)}
-            {!activeLots.length && <tr><td colSpan={7} className="text-center text-slate-500">{loading ? "Loading inventory…" : "No active inventory lots found."}</td></tr>}
+            {!activeLots.length && <tr><td colSpan={7} className="text-center text-slate-500" role="status">{loading ? "Loading inventory…" : "No active inventory lots found."}</td></tr>}
           </tbody>
         </table>
       </div>
     </section>
 
-    <section className="card mt-5 overflow-hidden">
+    <details className="card mt-5 overflow-hidden">
+      <summary className="cursor-pointer list-none border-b border-slate-200 p-5">
+        <span className="font-bold">Stock movement ledger</span>
+        <span className="ml-2 text-xs font-normal text-slate-500">{movements.length} recorded movements</span>
+      </summary>
+      <section aria-label="Stock movement ledger">
       <div className="border-b border-slate-200 p-5">
-        <h2 className="font-bold">Stock Movement Ledger</h2>
         <p className="text-xs text-slate-500">Receipts, production issues, outputs, and physical adjustments.</p>
       </div>
       <div className="table-wrap">
@@ -223,6 +226,7 @@ export default function InventoryPage() {
           </tbody>
         </table>
       </div>
-    </section>
+      </section>
+    </details>
   </>;
 }

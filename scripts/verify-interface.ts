@@ -25,9 +25,38 @@ async function verifyInterface() {
   assert.equal(SIDEBAR_ITEMS.length, 15, "The app shell must expose all authenticated routes");
   assert.equal(new Set(SIDEBAR_ITEMS.map(({ href }) => href)).size, SIDEBAR_ITEMS.length);
 
-  for (const [route] of embeddedRoutes) {
+  const wrangler = JSON.parse(await readFile(path.join(root, "wrangler.jsonc"), "utf8")) as {
+    assets?: {
+      html_handling?: string;
+      not_found_handling?: string;
+      run_worker_first?: boolean | string[];
+    };
+  };
+  assert.equal(
+    wrangler.assets?.html_handling,
+    "none",
+    "Exact .html workspace documents must not alias extensionless authenticated routes",
+  );
+  assert.equal(
+    wrangler.assets?.not_found_handling,
+    "none",
+    "Extensionless asset misses must fall through to the Next worker",
+  );
+  assert.equal(
+    wrangler.assets?.run_worker_first,
+    undefined,
+    "Exact workspace assets should remain asset-first",
+  );
+
+  for (const [route, document] of embeddedRoutes) {
     const source = await readFile(path.join(root, "app", "(erp)", route, "page.tsx"), "utf8");
     assert.match(source, /EmbeddedWorkspace/);
+    assert.equal(
+      SIDEBAR_ITEMS.some(({ href }) => href === `/${route}`),
+      true,
+      `/${route} must remain reachable from the shared app shell`,
+    );
+    assert.equal(document, `${route}.html`, `The ${route} collision pair must stay explicit and verified`);
   }
 
   for (const document of workspaceDocuments) {
@@ -36,7 +65,7 @@ async function verifyInterface() {
   }
 
   console.log(
-    `Interface checks passed: ${SIDEBAR_ITEMS.length} routes, ${embeddedRoutes.length} embedded pages, ${workspaceDocuments.length} shared workspaces.`,
+    `Interface checks passed: ${SIDEBAR_ITEMS.length} routes, ${embeddedRoutes.length} collision-safe embedded pages, ${workspaceDocuments.length} shared workspaces.`,
   );
 }
 

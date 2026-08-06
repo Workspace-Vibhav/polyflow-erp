@@ -1,0 +1,15 @@
+path	status	location	content_type	owner
+/mrp	307	/login?next=%2Fmrp		Next middleware
+/mrp.html	200		text/html; charset=utf-8	Static asset
+/production-planning	307	/login?next=%2Fproduction-planning		Next middleware
+/production-planning.html	200		text/html; charset=utf-8	Static asset
+/factory-inventory	307	/login?next=%2Ffactory-inventory		Next middleware
+/factory-inventory.html	200		text/html; charset=utf-8	Static asset
+/production-execution	307	/login?next=%2Fproduction-execution		Next middleware
+/production-execution.html	200		text/html; charset=utf-8	Static asset
+/machine-dashboard	307	/login?next=%2Fmachine-dashboard		Next middleware
+/machine-dashboard.html	200		text/html; charset=utf-8	Static asset
+/reports	307	/login?next=%2Freports		Next middleware
+/reports.html	200		text/html; charset=utf-8	Static asset
+/sales-commitment.html	200		text/html; charset=utf-8	Static asset
+/mrp-procurement-schedule.html	200		text/html; charset=utf-8	Static asset

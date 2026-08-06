@@ -63,7 +63,9 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-label={item.label}
                     aria-current={active ? "page" : undefined}
+                    title={item.label}
                     className="app-navigation-link"
                     onClick={onNavigate}
                   >

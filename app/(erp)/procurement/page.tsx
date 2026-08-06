@@ -245,6 +245,7 @@ export default function ProcurementPage() {
     const form = new FormData(event.currentTarget);
     setBusy("mix");
     setError("");
+    setSuccess("");
     const response = await fetch("/api/procurement/resin-mix", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -255,7 +256,10 @@ export default function ProcurementPage() {
     });
     const data = await response.json() as any;
     if (!response.ok) setError(data.error || "Optimization failed.");
-    else setMix(data);
+    else {
+      setMix(data);
+      setSuccess("Resin mix optimized. Results are available in the optimizer section.");
+    }
     setBusy("");
   }
 
@@ -313,16 +317,20 @@ export default function ProcurementPage() {
               </a>
             </div>
           </div>
-      {error && (
-        <div className="procurement-alert procurement-alert-error">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="procurement-alert procurement-alert-success">
-          {success}
-        </div>
-      )}
+      <div
+        className={error ? "procurement-alert procurement-alert-error" : "sr-only"}
+        role="alert"
+        aria-live="assertive"
+      >
+        {error}
+      </div>
+      <div
+        className={success ? "procurement-alert procurement-alert-success" : "sr-only"}
+        role="status"
+        aria-live="polite"
+      >
+        {success}
+      </div>
 
       <div className="procurement-three">
         <section className="procurement-card procurement-form-card">
@@ -332,8 +340,8 @@ export default function ProcurementPage() {
           </p>
           <form onSubmit={createRfq} className="procurement-form">
             <div>
-              <label className="label">Material</label>
-              <select className="input" name="materialId" required>
+              <label className="label" htmlFor="rfq-material">Material</label>
+              <select className="input" id="rfq-material" name="materialId" required>
                 {mrpLines.length > 0 && (
                   <optgroup label="MRP Shortages">
                     {mrpLines.map((line) => (
@@ -358,13 +366,14 @@ export default function ProcurementPage() {
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="label">Quantity (kg)</label>
-                <input className="input" name="quantityKg" type="number" min="1" required />
+                <label className="label" htmlFor="rfq-quantity">Quantity (kg)</label>
+                <input className="input" id="rfq-quantity" name="quantityKg" type="number" min="1" required />
               </div>
               <div>
-                <label className="label">Required by</label>
+                <label className="label" htmlFor="rfq-required-by">Required by</label>
                 <input
                   className="input"
+                  id="rfq-required-by"
                   name="requiredBy"
                   type="date"
                   defaultValue={dateOffset(7)}
@@ -373,10 +382,10 @@ export default function ProcurementPage() {
               </div>
             </div>
             <div>
-              <label className="label procurement-vendor-label">
+              <div className="label procurement-vendor-label" id="rfq-vendors-label">
                 Vendors <span className="procurement-vendor-count">Select one or more</span>
-              </label>
-              <div className="procurement-vendor-list">
+              </div>
+              <div className="procurement-vendor-list" role="group" aria-labelledby="rfq-vendors-label">
                 {rfqVendors.map((vendor, index) => (
                   <label className="procurement-vendor-option" key={vendor.id}>
                     <input
@@ -394,8 +403,8 @@ export default function ProcurementPage() {
               </div>
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea className="input" name="notes" rows={2} />
+              <label className="label" htmlFor="rfq-notes">Notes</label>
+              <textarea className="input" id="rfq-notes" name="notes" rows={2} />
             </div>
             <button className="btn-primary w-full" disabled={busy === "create-rfq"}>
               <Send size={15} className="mr-2 inline" />
@@ -404,16 +413,19 @@ export default function ProcurementPage() {
           </form>
         </section>
 
-        <section className="procurement-card procurement-form-card">
-          <h2 className="procurement-pill">Create Rate-Contract MOU <span aria-hidden="true">i</span></h2>
+        <details className="procurement-card procurement-form-card">
+          <summary className="cursor-pointer list-none">
+            <h2 className="procurement-pill">Create Rate-Contract MOU <span aria-hidden="true">i</span></h2>
+          </summary>
           <p className="procurement-card-sub">
             Lock material, annual quantity, validity, and release rate.
           </p>
           <form onSubmit={createMou} className="procurement-form">
             <div>
-              <label className="label">Approved vendor</label>
+              <label className="label" htmlFor="mou-vendor">Approved vendor</label>
               <select
                 className="input"
+                id="mou-vendor"
                 name="vendorId"
                 value={mouVendorId}
                 onChange={(event) => {
@@ -432,9 +444,10 @@ export default function ProcurementPage() {
               </select>
             </div>
             <div>
-              <label className="label">Material</label>
+              <label className="label" htmlFor="mou-material">Material</label>
               <select
                 className="input"
+                id="mou-material"
                 name="materialId"
                 value={mouMaterialId}
                 onChange={(event) => setMouMaterialId(event.target.value)}
@@ -449,9 +462,10 @@ export default function ProcurementPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="label">Contract quantity (kg)</label>
+                <label className="label" htmlFor="mou-quantity">Contract quantity (kg)</label>
                 <input
                   className="input"
+                  id="mou-quantity"
                   name="annualQuantityKg"
                   type="number"
                   min="1"
@@ -459,9 +473,10 @@ export default function ProcurementPage() {
                 />
               </div>
               <div>
-                <label className="label">Rate / kg</label>
+                <label className="label" htmlFor="mou-rate">Rate / kg</label>
                 <input
                   className="input"
+                  id="mou-rate"
                   key={`${mouVendorId}-${mouMaterialId}`}
                   name="ratePerKg"
                   type="number"
@@ -472,9 +487,10 @@ export default function ProcurementPage() {
                 />
               </div>
               <div>
-                <label className="label">Valid from</label>
+                <label className="label" htmlFor="mou-valid-from">Valid from</label>
                 <input
                   className="input"
+                  id="mou-valid-from"
                   name="startDate"
                   type="date"
                   defaultValue={dateOffset(0)}
@@ -482,9 +498,10 @@ export default function ProcurementPage() {
                 />
               </div>
               <div>
-                <label className="label">Valid until</label>
+                <label className="label" htmlFor="mou-valid-until">Valid until</label>
                 <input
                   className="input"
+                  id="mou-valid-until"
                   name="endDate"
                   type="date"
                   defaultValue={dateOffset(365)}
@@ -493,26 +510,27 @@ export default function ProcurementPage() {
               </div>
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea className="input" name="notes" rows={2} />
+              <label className="label" htmlFor="mou-notes">Notes</label>
+              <textarea className="input" id="mou-notes" name="notes" rows={2} />
             </div>
             <button className="btn-primary w-full" disabled={busy === "create-mou"}>
               {busy === "create-mou" ? "Saving..." : "Create MOU"}
             </button>
           </form>
-        </section>
+        </details>
 
         <section id="issue-purchase-order" className="procurement-card procurement-form-card">
           <h2 className="procurement-pill">Issue Purchase Order <span aria-hidden="true">i</span></h2>
           <p className="procurement-card-sub">
             Release against a live MOU or buy from an approved supplier ad hoc.
           </p>
-          <div className="procurement-segment">
+          <div className="procurement-segment" role="group" aria-label="Purchase order source">
             {(["MOU", "AD_HOC"] as const).map((mode) => (
               <button
                 type="button"
                 key={mode}
                 onClick={() => setPurchaseMode(mode)}
+                aria-pressed={purchaseMode === mode}
                   className={`procurement-segment-button ${
                     purchaseMode === mode
                     ? "is-active"
@@ -526,8 +544,8 @@ export default function ProcurementPage() {
           <form onSubmit={createDirectPo} className="procurement-form procurement-po-form">
             {purchaseMode === "MOU" ? (
               <div>
-                <label className="label">Active MOU</label>
-                <select className="input" name="mouId" required>
+                <label className="label" htmlFor="po-mou">Active MOU</label>
+                <select className="input" id="po-mou" name="mouId" required>
                   {activeMous.map((mou) => (
                     <option value={mou.id} key={mou.id}>
                       {mou.number} · {mou.vendor.name} · {mou.material.code} ·{" "}
@@ -549,9 +567,10 @@ export default function ProcurementPage() {
             ) : (
               <>
                 <div>
-                  <label className="label">Approved vendor</label>
+                  <label className="label" htmlFor="po-vendor">Approved vendor</label>
                   <select
                     className="input"
+                    id="po-vendor"
                     name="vendorId"
                     value={directVendorId}
                     onChange={(event) => setDirectVendorId(event.target.value)}
@@ -565,8 +584,8 @@ export default function ProcurementPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">Approved material</label>
-                  <select className="input" name="materialId" required>
+                  <label className="label" htmlFor="po-material">Approved material</label>
+                  <select className="input" id="po-material" name="materialId" required>
                     {directMaterials.map((material) => (
                       <option value={material.id} key={material.id}>
                         {material.code} · {material.name}
@@ -575,9 +594,10 @@ export default function ProcurementPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">Agreed rate / kg</label>
+                  <label className="label" htmlFor="po-rate">Agreed rate / kg</label>
                   <input
                     className="input"
+                    id="po-rate"
                     name="ratePerKg"
                     type="number"
                     min="0.01"
@@ -589,13 +609,14 @@ export default function ProcurementPage() {
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="label">Quantity (kg)</label>
-                <input className="input" name="quantityKg" type="number" min="1" required />
+                <label className="label" htmlFor="po-quantity">Quantity (kg)</label>
+                <input className="input" id="po-quantity" name="quantityKg" type="number" min="1" required />
               </div>
               <div>
-                <label className="label">Expected date</label>
+                <label className="label" htmlFor="po-expected-date">Expected date</label>
                 <input
                   className="input"
+                  id="po-expected-date"
                   name="expectedDate"
                   type="date"
                   defaultValue={dateOffset(7)}
@@ -604,8 +625,8 @@ export default function ProcurementPage() {
               </div>
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea className="input" name="notes" rows={2} />
+              <label className="label" htmlFor="po-notes">Notes</label>
+              <textarea className="input" id="po-notes" name="notes" rows={2} />
             </div>
             <button
               className="btn-primary w-full"
@@ -738,10 +759,10 @@ export default function ProcurementPage() {
                             <td>≤ {split.leadTimeDays} days</td>
                             <td className="procurement-best">{formatCurrency(split.amount)}</td>
                             <td>
-                              <span className="procurement-use-option">
+                              <label className="procurement-use-option">
                                 <input type="radio" name={`award-${rfq.id}`} defaultChecked />
                                 Use
-                              </span>
+                              </label>
                             </td>
                           </tr>
                         );
@@ -760,6 +781,10 @@ export default function ProcurementPage() {
       </section>
 
       <section className="procurement-card procurement-data-card">
+        <details>
+          <summary className="cursor-pointer p-5 text-sm font-bold">
+            View rate-contract MOU register ({mous.length})
+          </summary>
         <div className="procurement-card-head">
           <div>
             <h2 className="procurement-pill">Rate-Contract MOU Register <span aria-hidden="true">i</span></h2>
@@ -819,9 +844,15 @@ export default function ProcurementPage() {
             </tbody>
           </table>
         </div>
+        </details>
       </section>
 
       <section className="procurement-card procurement-optimizer-card">
+        <details>
+          <summary className="cursor-pointer p-5 text-sm font-bold">
+            Open resin mix optimizer
+          </summary>
+        <div className="border-t border-slate-200 p-5">
         <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
           <div>
             <h2 className="procurement-pill">Resin Mix Optimizer <span aria-hidden="true">i</span></h2>
@@ -830,8 +861,8 @@ export default function ProcurementPage() {
             </p>
             <form onSubmit={optimizeMix} className="procurement-form procurement-optimizer-form">
               <div>
-                <label className="label">Base resin</label>
-                <select className="input" name="materialId">
+                <label className="label" htmlFor="mix-material">Base resin</label>
+                <select className="input" id="mix-material" name="materialId">
                   {materials
                     .filter((material) => material.type === "Resin")
                     .map((material) => (
@@ -842,8 +873,8 @@ export default function ProcurementPage() {
                 </select>
               </div>
               <div>
-                <label className="label">Requirement (kg)</label>
-                <input className="input" name="quantityKg" type="number" min="1" required />
+                <label className="label" htmlFor="mix-quantity">Requirement (kg)</label>
+                <input className="input" id="mix-quantity" name="quantityKg" type="number" min="1" required />
               </div>
               <button className="btn-primary sm:col-span-2" disabled={busy === "mix"}>
                 <WandSparkles size={15} className="mr-2 inline" />
@@ -912,6 +943,8 @@ export default function ProcurementPage() {
             )}
           </div>
         </div>
+        </div>
+        </details>
       </section>
 
       <section className="procurement-card procurement-data-card procurement-po-table-card">

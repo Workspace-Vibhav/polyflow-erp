@@ -48,14 +48,14 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 
 /* split download button */
 .dlwrap{display:flex;position:relative}
-.dl{border:none;background:var(--slate);color:#fff;font-size:.76rem;font-weight:600;padding:8px 15px;border-radius:999px 0 0 999px;cursor:pointer}
+.dl{border:none;background:var(--slate);color:#fff;font-size:.8rem;font-weight:600;min-height:40px;padding:8px 15px;border-radius:999px 0 0 999px;cursor:pointer}
 .dl:hover{background:#1B1E22}
-.dlc{border:none;border-left:1px solid rgba(255,255,255,.22);background:var(--slate);color:#fff;font-size:.66rem;font-weight:600;padding:8px 12px 8px 10px;border-radius:0 999px 999px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dlc{border:none;border-left:1px solid rgba(255,255,255,.22);background:var(--slate);color:#fff;font-size:.8rem;font-weight:600;min-width:56px;min-height:40px;padding:8px 12px 8px 10px;border-radius:0 999px 999px 0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .dlc:hover{background:#1B1E22}
 .dlc svg{opacity:.7}
 .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:0 10px 30px rgba(24,28,34,.12);min-width:132px;padding:5px;display:none;z-index:10}
 .menu.open{display:block}
-.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;background:none;padding:8px 11px;border-radius:8px;font-size:.76rem;font-weight:500;cursor:pointer;text-align:left}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;border:none;background:none;padding:8px 11px;border-radius:8px;font-size:.8rem;font-weight:500;cursor:pointer;text-align:left}
 .menu button:hover{background:var(--panel)}
 .menu button .tick{color:var(--teal);font-weight:600;visibility:hidden}
 .menu button.on .tick{visibility:visible}
@@ -105,7 +105,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="row"><span></span>
           <div class="dlwrap">
             <button class="dl">Download</button>
-            <button class="dlc" aria-haspopup="true">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="dlc" aria-haspopup="menu" aria-expanded="false">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
           </div>
         </div>
@@ -118,7 +118,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="row"><span></span>
           <div class="dlwrap">
             <button class="dl">Download</button>
-            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="dlc" aria-haspopup="menu" aria-expanded="false">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
           </div>
         </div>
@@ -138,7 +138,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="row"><span></span>
           <div class="dlwrap">
             <button class="dl">Download</button>
-            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="dlc" aria-haspopup="menu" aria-expanded="false">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
           </div>
         </div>
@@ -151,7 +151,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="row"><span></span>
           <div class="dlwrap">
             <button class="dl">Download</button>
-            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="dlc" aria-haspopup="menu" aria-expanded="false">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
           </div>
         </div>
@@ -164,7 +164,7 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="row"><span></span>
           <div class="dlwrap">
             <button class="dl">Download</button>
-            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <button class="dlc" aria-haspopup="menu" aria-expanded="false">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
           </div>
         </div>
@@ -186,19 +186,42 @@ document.querySelectorAll('.card').forEach(function(card){
       menu=wrap.querySelector('.menu'),
       main=wrap.querySelector('.dl');
   var fmt="Excel";
+  var reportName=card.querySelector('.t').textContent,
+      menuId="format-menu-"+card.dataset.r;
+  menu.id=menuId;
+  menu.setAttribute('role','menu');
+  caret.setAttribute('type','button');
+  caret.setAttribute('aria-haspopup','menu');
+  caret.setAttribute('aria-expanded','false');
+  caret.setAttribute('aria-controls',menuId);
+  caret.setAttribute('aria-label','Choose download format for '+reportName);
+  main.setAttribute('type','button');
+
+  function closeMenu(restoreFocus){
+    menu.classList.remove('open');
+    caret.setAttribute('aria-expanded','false');
+    if(restoreFocus)caret.focus();
+  }
 
   caret.onclick=function(e){
     e.stopPropagation();
-    document.querySelectorAll('.menu.open').forEach(function(m){if(m!==menu)m.classList.remove('open');});
-    menu.classList.toggle('open');
+    document.querySelectorAll('.menu.open').forEach(function(m){
+      if(m!==menu){m.classList.remove('open');m.parentElement.querySelector('.dlc').setAttribute('aria-expanded','false');}
+    });
+    var isOpen=menu.classList.toggle('open');
+    caret.setAttribute('aria-expanded',String(isOpen));
+    if(isOpen)menu.querySelector('button').focus();
   };
   menu.querySelectorAll('button').forEach(function(b){
+    b.setAttribute('type','button');
+    b.setAttribute('role','menuitemradio');
+    b.setAttribute('aria-checked',String(b.classList.contains('on')));
     b.onclick=function(e){
       e.stopPropagation();
       fmt=b.dataset.f;
-      menu.querySelectorAll('button').forEach(function(o){o.classList.toggle('on',o===b);});
+      menu.querySelectorAll('button').forEach(function(o){o.classList.toggle('on',o===b);o.setAttribute('aria-checked',String(o===b));});
       caret.childNodes[0].textContent=fmt+" ";
-      menu.classList.remove('open');
+      closeMenu(true);
     };
   });
   main.onclick=function(){
@@ -207,7 +230,17 @@ document.querySelectorAll('.card').forEach(function(card){
     toast(card.querySelector('.t').textContent+" &middot; "+fmt+" &mdash; "+period+(plant!=="All plants"?" &mdash; "+plant:"")+" &mdash; download started");
   };
 });
-document.addEventListener('click',function(){document.querySelectorAll('.menu.open').forEach(function(m){m.classList.remove('open');});});
+document.addEventListener('click',function(){document.querySelectorAll('.menu.open').forEach(function(m){m.classList.remove('open');m.parentElement.querySelector('.dlc').setAttribute('aria-expanded','false');});});
+document.addEventListener('keydown',function(event){
+  if(event.key!=="Escape")return;
+  var openMenu=document.querySelector('.menu.open');
+  if(!openMenu)return;
+  event.preventDefault();
+  openMenu.classList.remove('open');
+  var trigger=openMenu.parentElement.querySelector('.dlc');
+  trigger.setAttribute('aria-expanded','false');
+  trigger.focus();
+});
 </script>
 </body>
 </html>

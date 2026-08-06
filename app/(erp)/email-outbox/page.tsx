@@ -25,8 +25,8 @@ export default function EmailOutboxPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  async function load() {
-    setError("");
+  async function load(clearError = true) {
+    if (clearError) setError("");
     const response = await fetch("/api/email-outbox", { cache: "no-store" });
     const data = await response.json() as any;
     if (!response.ok) {
@@ -50,8 +50,9 @@ export default function EmailOutboxPage() {
       body: JSON.stringify({ emailId }),
     });
     const data = await response.json() as any;
-    if (!response.ok) setError(data.error || "Email delivery failed.");
-    await load();
+    const deliveryError = response.ok ? "" : data.error || "Email delivery failed.";
+    await load(false);
+    if (deliveryError) setError(deliveryError);
     setBusy("");
   }
 
@@ -61,7 +62,7 @@ export default function EmailOutboxPage() {
         title="Email Outbox"
         description="Track purchase-order emails queued for vendors, inspect delivery failures, and retry provider delivery."
         actions={
-          <button className="btn-secondary" onClick={load}>
+          <button className="btn-secondary" onClick={() => void load()}>
             <RefreshCw size={15} className="mr-2 inline" />
             Refresh
           </button>
@@ -76,11 +77,13 @@ export default function EmailOutboxPage() {
           is set; PO creation still succeeds and is recorded here.
         </div>
       )}
-      {error && (
-        <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {error}
-        </div>
-      )}
+      <div
+        className={error ? "mb-4 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700" : "sr-only"}
+        role="alert"
+        aria-live="assertive"
+      >
+        {error}
+      </div>
 
       <section className="card overflow-hidden">
         <div className="border-b border-slate-200 p-5">
@@ -95,10 +98,10 @@ export default function EmailOutboxPage() {
               <tr>
                 <th>Created</th>
                 <th>Recipient</th>
-                <th>Subject / preview</th>
+                <th>Subject</th>
                 <th>Related record</th>
                 <th>Status</th>
-                <th>Provider / error</th>
+                <th>Details</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -114,10 +117,9 @@ export default function EmailOutboxPage() {
                     )}
                   </td>
                   <td>{email.to}</td>
-                  <td className="max-w-md">
-                    <b>{email.subject}</b>
-                    <div className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-slate-500">
-                      {email.body}
+                  <td className="max-w-xs">
+                    <div className="line-clamp-1 font-semibold" title={email.subject}>
+                      {email.subject}
                     </div>
                   </td>
                   <td>
@@ -131,8 +133,30 @@ export default function EmailOutboxPage() {
                   <td>
                     <StatusPill status={email.status} />
                   </td>
-                  <td className="max-w-xs">
-                    {email.providerMessageId || email.error || "—"}
+                  <td className="max-w-sm">
+                    <details>
+                      <summary className="cursor-pointer py-2 text-sm font-semibold text-blue-700">
+                        View details
+                      </summary>
+                      <dl className="mt-2 space-y-2 text-xs text-slate-600">
+                        <div>
+                          <dt className="font-bold text-slate-800">Full subject</dt>
+                          <dd className="break-words">{email.subject}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-slate-800">Message preview</dt>
+                          <dd className="max-h-32 overflow-auto whitespace-pre-line">{email.body}</dd>
+                        </div>
+                        {(email.providerMessageId || email.error) && (
+                          <div>
+                            <dt className="font-bold text-slate-800">
+                              {email.error ? "Provider error" : "Provider message ID"}
+                            </dt>
+                            <dd className="break-all">{email.error || email.providerMessageId}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </details>
                   </td>
                   <td>
                     {email.status !== "SENT" ? (
