@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyFlow &middot; Raw Material Procurement Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EFEFEC; --panel:#F6F6F4; --card:#FFFFFF;
+  --ink:#212429; --ink-2:#666D78; --ink-3:#A3A9B3;
+  --hair:#EDEDEB; --rest:#E2E3E0; --slate:#2E3238;
+  --teal:#2E9E8B; --teal-wash:#EAF4F1;
+  --amber:#E9A02F; --amber-wash:#FBF0DC;
+  --orange:#E07B39; --orange-wash:#FBEFE4;
+  --coral:#EE6461; --coral-wash:#FBEAE9;
+  --blue:#4A6FA5; --blue-wash:#ECF1F7;
+  --shadow-card:0 1px 2px rgba(24,28,34,.04),0 8px 24px rgba(24,28,34,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:14px}
+.panel{background:var(--panel);border-radius:26px;padding:24px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);padding:20px 22px 16px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hair);border-radius:999px;padding:7px 15px;font-size:.87rem;font-weight:600;white-space:nowrap}
+.pill i{width:15px;height:15px;border-radius:50%;border:1px solid var(--ink-3);color:var(--ink-3);display:grid;place-items:center;font-size:.56rem;font-weight:600;font-style:normal;line-height:1}
+.card-sub{font-size:.74rem;color:var(--ink-2);margin-top:9px;line-height:1.5;max-width:68ch}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end;font-size:.68rem;color:var(--ink-2);max-width:430px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.legend .dot{width:9px;height:9px;border-radius:50%}
+.legend .sq{width:12px;height:5px;border-radius:2px}
+.legend .ln{width:14px;height:2px;border-radius:1px;background:#C3C7CC}
+.chart{margin-top:14px;overflow-x:auto}
+.chart svg{min-width:900px;width:100%}
+.grow{cursor:pointer}
+.grow:hover .hit{fill:#FAFAF8}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--hair);margin-top:10px;padding-top:11px;font-size:.69rem;color:var(--ink-3)}
+.foot b{color:var(--ink-2);font-weight:600}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(21,24,29,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:-660px;width:640px;max-width:96vw;height:100vh;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.16);transition:right .25s cubic-bezier(.22,.8,.28,1);z-index:50;overflow-y:auto}
+.drawer.open{right:0}
+.dr-h{padding:20px 24px 14px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dr-h .t{font-size:1rem;font-weight:600}
+.dr-h .s{font-size:.75rem;color:var(--ink-2);margin-top:4px}
+.dr-h .x{border:none;background:var(--panel);border-radius:999px;width:28px;height:28px;color:var(--ink-2);flex-shrink:0}
+.dr-b{padding:14px 24px 26px}
+.stt{display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px 3px 8px;border-radius:999px;margin-top:8px}
+.stt::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.stt.ok{background:var(--teal-wash);color:#1F7A6A}
+.stt.plan{background:#ECF1F7;color:#4A6FA5}
+.stt.now{background:var(--amber-wash);color:#B27716}
+.stt.risk{background:var(--orange-wash);color:#B95F24}
+.stt.bad{background:var(--coral-wash);color:#C33D3A}
+.sect{margin-top:15px;padding-top:13px;border-top:1px solid var(--hair)}
+.sect:first-child{margin-top:0;padding-top:0;border-top:none}
+.sect .sh{font-size:.61rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.79rem}
+.kv .k{color:var(--ink-2)}
+.kv .v{font-weight:600;text-align:right}
+.kv .v.bad{color:#C33D3A}
+.kv .v.warn{color:#B95F24}
+.kv .v.ok{color:#1F7A6A}
+table{width:100%;border-collapse:collapse}
+th{font-size:.58rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:7px 12px 6px 0;white-space:nowrap;border-bottom:1px solid var(--hair)}
+th.r{text-align:right;padding:7px 0 6px 12px}
+td{padding:8px 12px 8px 0;border-bottom:1px solid var(--hair);font-size:.75rem;font-weight:500;white-space:nowrap}
+td.r{text-align:right;padding:8px 0 8px 12px}
+tr:last-child td{border-bottom:none}
+td .sub{font-size:.64rem;color:var(--ink-3);margin-top:2px;font-weight:400}
+.badtx{color:#C33D3A}
+.chainbox{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:.74rem;line-height:1.9}
+.chainbox .op{color:var(--ink-3);display:inline-block;width:14px}
+.riskbox{font-size:.74rem;border-radius:10px;padding:10px 13px;margin-top:11px;line-height:1.55}
+.riskbox.bad{background:var(--coral-wash);color:#C33D3A}
+.riskbox.warn{background:var(--orange-wash);color:#B95F24}
+.riskbox.ok{background:var(--teal-wash);color:#1F7A6A}
+.dr-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+.btn{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.74rem;font-weight:600;padding:7px 15px}
+.btn:hover{border-color:var(--ink-3)}
+.btn-dark{background:var(--slate);color:#fff;border-color:var(--slate)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;font-size:.8rem;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.toast.show{opacity:1}
+@media (max-width:1080px){
+  .wrap{padding:10px}
+  .panel{padding:14px;border-radius:20px}
+  .card{padding:16px 14px 13px}
+  .legend{justify-content:flex-start;max-width:none}
+  .chart svg{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="panel">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <span class="pill">Raw Material Procurement Schedule <i>i</i></span>
+        <div class="card-sub">Purchase and delivery deadlines calculated backwards from the production requirement date.</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#E9A02F"></i>Latest PO date</span>
+        <span><i class="dot" style="background:#4A6FA5"></i>Delivery</span>
+        <span><i class="dot" style="background:#2E3238"></i>Production required by</span>
+        <span><i class="ln"></i>Supplier lead time</span>
+        <span><i class="sq" style="background:#DCEBE4"></i>QC &amp; inward buffer</span>
+      </div>
+    </div>
+
+    <div class="chart" id="chart"></div>
+
+    <div class="foot">
+      <span>Each row reads <b>PO date &rarr; lead time &rarr; delivery &rarr; QC buffer &rarr; production</b>. Hover a row for exact dates.</span>
+      <span id="footR"></span>
+    </div>
+  </div>
+</section>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script>
+// --- DATA (Aug 2026 &middot; today = 14 Aug) ------------------
+var TODAY=14;
+function d(n){return n+" Aug";}
+var GRADES=[
+ {g:"G1",name:"PP GP Injection",req:35,stock:8,prod:19,lead:7,buf:2,
+  mats:[{code:"RM-001",name:"Reliance PP Homopolymer",need:25600,stock:8000,sup:"Reliance Polymers",rate:94},
+        {code:"RM-008",name:"Antioxidant Masterbatch",need:1400,stock:800,sup:"Baerlocher India",rate:260}],
+  po:{no:"PO-0218",status:"Issued 09 Aug",eta:17,confirmed:true}},
+ {g:"G2",name:"PP Film Grade",req:10,stock:2,prod:20,lead:7,buf:2,
+  mats:[{code:"RM-001",name:"Reliance PP Homopolymer",need:7800,stock:2000,sup:"Reliance Polymers",rate:94}],
+  po:{no:"PO-0221",status:"Issued 11 Aug",eta:19,confirmed:true}},
+ {g:"G3",name:"PP Fiber Grade",req:18,stock:0,prod:22,lead:7,buf:2,
+  mats:[{code:"RM-002",name:"IOCL PP Homopolymer",need:14000,stock:0,sup:"IOCL",rate:95},
+        {code:"RM-003",name:"HPCL Random Copolymer",need:4200,stock:0,sup:"HPCL Petrochem",rate:98}],po:null},
+ {g:"G4",name:"PP Blow Moulding",req:7,stock:0,prod:22,lead:8,buf:2,
+  mats:[{code:"RM-004",name:"Impact Copolymer PP",need:7100,stock:0,sup:"Supreme Petrochem",rate:102}],po:null},
+ {g:"G5",name:"Talc Filled PP",req:12,stock:2.5,prod:25,lead:6,buf:2,
+  alt:{code:"RM-006",name:"Calcined Talc (alternative)",sup:"Golcha Minerals",qty:6,approved:"Approved 08 Aug &middot; QA-114"},
+  mats:[{code:"RM-005",name:"Talc Powder",need:3600,stock:2500,sup:"Golcha Minerals",rate:37},
+        {code:"RM-001",name:"Reliance PP Homopolymer",need:8600,stock:0,sup:"Reliance Polymers",rate:94}],po:null},
+ {g:"G6",name:"UV Stabilised PP",req:8,stock:8,prod:26,lead:10,buf:2,
+  mats:[{code:"RM-001",name:"Reliance PP Homopolymer",need:7600,stock:7600,sup:"&mdash;",rate:94},
+        {code:"RM-008",name:"Antioxidant Masterbatch",need:400,stock:400,sup:"&mdash;",rate:260}],po:null},
+ {g:"G7",name:"PP Random Copolymer",req:5,stock:0,prod:16,lead:7,buf:2,
+  mats:[{code:"RM-003",name:"HPCL Random Copolymer",need:5100,stock:0,sup:"HPCL Petrochem",rate:98}],po:null}
+];
+// --- BACKWARD PLAN ---------------------------------------
+function calc(x){
+  var deliverBy=x.prod-x.buf, poBy=deliverBy-x.lead;
+  var purchase=Math.max(0,x.req-x.stock), eta=x.po?x.po.eta:null;
+  var status,cls,note;
+  if(purchase<=0){status="Covered by stock";cls="ok";note="Full requirement met from existing stock &mdash; no purchase order needed.";}
+  else if(eta!=null&&eta>=x.prod){status="Late for production";cls="bad";note="Confirmed delivery "+d(eta)+" is on or after the production date "+d(x.prod)+".";}
+  else if(eta!=null&&eta>deliverBy){status="Delivery at risk";cls="risk";note="Confirmed delivery "+d(eta)+" lands after the "+d(deliverBy)+" deadline &mdash; material reaches the line with no QC buffer.";}
+  else if(eta!=null&&eta===deliverBy){status="Low buffer";cls="risk";note="Delivery lands exactly on the deadline &mdash; any slippage delays production.";}
+  else if(eta!=null){status="Delivery confirmed";cls="ok";note="Confirmed for "+d(eta)+", "+(deliverBy-eta)+" day"+((deliverBy-eta)===1?"":"s")+" ahead of the deadline.";}
+  else if(poBy<TODAY){status="PO overdue";cls="bad";note="The PO deadline was "+d(poBy)+" and no order exists. Production on "+d(x.prod)+" is already at risk.";}
+  else if(poBy-TODAY<=2){status="Order now";cls="now";note=poBy===TODAY?"Today is the last day to issue this PO without delaying production.":"Only "+(poBy-TODAY)+" day"+((poBy-TODAY)===1?"":"s")+" left to issue the PO.";}
+  else{status="Planned";cls="plan";note="On schedule. Issue the PO by "+d(poBy)+".";}
+  return{deliverBy:deliverBy,poBy:poBy,purchase:purchase,eta:eta,status:status,cls:cls,note:note};
+}
+var SC={ok:["#EAF4F1","#1F7A6A"],plan:["#ECF1F7","#4A6FA5"],now:["#FBF0DC","#B27716"],risk:["#FBEFE4","#B95F24"],bad:["#FBEAE9","#C33D3A"]};
+
+// --- CHART (same dashboard language, corrected semantics) 
+var W=1080,PX0=196,PX1=852,T0=6,T1=28,RH=36,TOP=30;
+function X(day){return PX0+(PX1-PX0)*(day-T0)/(T1-T0);}
+function fmtT(t){return t.toLocaleString('en-IN',{maximumFractionDigits:1})+" T";}
+function renderChart(){
+  var H=TOP+GRADES.length*RH+30;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  s+='<text x="0" y="10" font-size="8.5" font-weight="600" letter-spacing="1.3" fill="#A3A9B3" font-family="Inter">GRADE</text>';
+  // gridlines + axis
+  for(var day=T0;day<=T1;day+=4){
+    s+='<line x1="'+X(day)+'" y1="'+(TOP-6)+'" x2="'+X(day)+'" y2="'+(TOP+GRADES.length*RH-4)+'" stroke="#F3F3F0" stroke-width="1"/>';
+    s+='<text x="'+X(day)+'" y="'+(TOP+GRADES.length*RH+14)+'" font-size="9.5" fill="#A3A9B3" text-anchor="middle" font-family="Inter">Aug '+day+'</text>';
+  }
+  // today
+  var tx=X(TODAY);
+  s+='<line x1="'+tx+'" y1="'+(TOP-12)+'" x2="'+tx+'" y2="'+(TOP+GRADES.length*RH-2)+'" stroke="#C3C7CC" stroke-width="1" stroke-dasharray="3 3"/>';
+  s+='<text x="'+tx+'" y="'+(TOP-17)+'" font-size="8.5" font-weight="600" fill="#8A919C" text-anchor="middle" font-family="Inter">TODAY</text>';
+
+  GRADES.forEach(function(x,i){
+    var c=calc(x),y=TOP+i*RH+RH/2-2;
+    var tip=x.g+" &middot; "+x.name+"\nRequired "+fmtT(x.req)+" &middot; stock "+fmtT(x.stock)+" &middot; purchase "+fmtT(c.purchase)+
+      (c.purchase>0?"\nPO by "+d(c.poBy)+" &middot; lead "+x.lead+"d &middot; deliver by "+d(c.deliverBy)+(c.eta!=null?" (confirmed "+d(c.eta)+")":"")+" &middot; buffer "+x.buf+"d":"")+
+      "\nProduction "+d(x.prod)+"\n"+c.status;
+    s+='<g class="grow" data-i="'+i+'"><title>'+tip+'</title>';
+    s+='<rect class="hit" x="0" y="'+(TOP+i*RH)+'" width="'+W+'" height="'+RH+'" fill="transparent"/>';
+    // left: grade + one subtle helper line
+    s+='<text x="0" y="'+(y-1)+'" font-size="11.5" font-weight="600" fill="#212429" font-family="Inter">'+x.g+'</text>';
+    s+='<text x="26" y="'+(y-1)+'" font-size="9.5" fill="#A3A9B3" font-family="Inter">'+fmtT(x.req)+'</text>';
+    s+='<text x="0" y="'+(y+11)+'" font-size="9" fill="'+(c.purchase>0?"#C33D3A":"#1F7A6A")+'" font-family="Inter">'+
+       (c.purchase>0?'Purchase '+fmtT(c.purchase):'Covered by stock')+'</text>';
+    if(x.alt)s+='<text x="96" y="'+(y+11)+'" font-size="9" fill="#B27716" font-family="Inter">&middot; alt approved</text>';
+
+    if(c.purchase<=0){
+      s+='<line x1="'+X(c.poBy)+'" y1="'+y+'" x2="'+(X(x.prod)-7)+'" y2="'+y+'" stroke="#EAEAE7" stroke-width="1.5" stroke-dasharray="3 4"/>';
+    }else{
+      var xPO=X(c.poBy),xDel=X(c.deliverBy),xProd=X(x.prod),xArr=c.eta!=null?X(c.eta):xDel;
+      // supplier lead time &mdash; thin muted line
+      s+='<line x1="'+xPO+'" y1="'+y+'" x2="'+xArr+'" y2="'+y+'" stroke="#C3C7CC" stroke-width="2" stroke-linecap="round"/>';
+      // QC & inward buffer &mdash; tiny pale segment
+      var late=c.eta!=null&&c.eta>c.deliverBy;
+      s+='<line x1="'+xArr+'" y1="'+y+'" x2="'+xProd+'" y2="'+y+'" stroke="'+(late?"#F6C3C1":"#DCEBE4")+'" stroke-width="6" stroke-linecap="round"/>';
+      if(late)s+='<circle cx="'+xDel+'" cy="'+y+'" r="2.5" fill="#fff" stroke="#4A6FA5" stroke-width="1.4"/>';
+      // markers
+      var poLate=!x.po&&c.poBy<TODAY;
+      s+='<circle cx="'+xPO+'" cy="'+y+'" r="4.5" fill="'+(poLate?"#EE6461":"#E9A02F")+'"/>';
+      s+='<circle cx="'+xArr+'" cy="'+y+'" r="4.5" fill="'+(late?"#EE6461":"#4A6FA5")+'"'+(c.eta==null?' fill-opacity=".45"':'')+'/>';
+    }
+    s+='<circle cx="'+X(x.prod)+'" cy="'+y+'" r="4.5" fill="#2E3238"/>';
+    // right: status chip
+    var col=SC[c.cls],tw=c.status.length*5.5+20;
+    s+='<rect x="'+(W-tw)+'" y="'+(y-8)+'" width="'+tw+'" height="17" rx="8.5" fill="'+col[0]+'"/>';
+    s+='<circle cx="'+(W-tw+11)+'" cy="'+y+'" r="2.8" fill="'+col[1]+'"/>';
+    s+='<text x="'+(W-9)+'" y="'+(y+3.5)+'" font-size="8.8" font-weight="600" fill="'+col[1]+'" text-anchor="end" font-family="Inter">'+c.status+'</text>';
+    s+='</g>';
+  });
+  s+='</svg>';
+  document.getElementById('chart').innerHTML=s;
+  document.querySelectorAll('.grow').forEach(function(g){g.addEventListener('click',function(){openDrawer(+g.dataset.i);});});
+  var pur=0,req=0,risk=0;
+  GRADES.forEach(function(x){var c=calc(x);pur+=c.purchase;req+=x.req;if(c.cls==="bad"||c.cls==="risk"||c.cls==="now")risk++;});
+  document.getElementById('footR').innerHTML='<b>'+fmtT(pur)+'</b> to purchase of '+fmtT(req)+' required &middot; <b>'+risk+' grades need action</b>';
+}
+
+// --- DRAWER ---------------------------------------------
+var scrim=document.getElementById('scrim'),drawer=document.getElementById('drawer');
+function closeDrawer(){scrim.classList.remove('open');drawer.classList.remove('open');}
+scrim.onclick=closeDrawer;
+document.addEventListener('keydown',function(e){if(e.key==="Escape")closeDrawer();});
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3000);}
+function openDrawer(i){
+  var x=GRADES[i],c=calc(x);
+  var h='<div class="dr-h"><div><div class="t">'+x.g+' &middot; '+x.name+'</div>'+
+   '<div class="s">Required '+fmtT(x.req)+' &middot; production '+d(x.prod)+'</div>'+
+   '<span class="stt '+c.cls+'">'+c.status+'</span></div><button class="x" id="drx">&#10006;</button></div><div class="dr-b">';
+  h+='<div class="sect"><div class="sh">Backward schedule</div><div class="chainbox">'+
+   'Production required <b>'+d(x.prod)+'</b><br><span class="op">&minus;</span> QC &amp; inward buffer <b>'+x.buf+' days</b><br>'+
+   '<span class="op">=</span> material must arrive by <b>'+d(c.deliverBy)+'</b><br>'+
+   '<span class="op">&minus;</span> supplier lead time <b>'+x.lead+' days</b><br>'+
+   '<span class="op">=</span> latest PO date <b>'+d(c.poBy)+'</b></div>'+
+   '<div class="riskbox '+(c.cls==="bad"?"bad":(c.cls==="risk"||c.cls==="now")?"warn":"ok")+'">'+c.note+'</div></div>';
+  h+='<div class="sect"><div class="sh">Quantity</div>'+
+   '<div class="kv"><span class="k">Required for '+x.g+'</span><span class="v">'+fmtT(x.req)+'</span></div>'+
+   '<div class="kv"><span class="k">Covered by existing stock</span><span class="v ok">'+fmtT(x.stock)+'</span></div>'+
+   '<div class="kv"><span class="k">Net purchase</span><span class="v'+(c.purchase>0?' bad':' ok')+'">'+fmtT(c.purchase)+'</span></div></div>';
+  h+='<div class="sect"><div class="sh">Raw materials required</div><table><thead><tr><th>Material</th><th>Supplier</th><th class="r">Required</th><th class="r">From stock</th><th class="r">To buy</th><th class="r">Rate</th></tr></thead><tbody>';
+  x.mats.forEach(function(m){
+    var buy=Math.max(0,m.need-m.stock);
+    h+='<tr><td><b>'+m.code+'</b><div class="sub">'+m.name+'</div></td><td>'+m.sup+'</td>'+
+      '<td class="r">'+m.need.toLocaleString('en-IN')+' kg</td>'+
+      '<td class="r" style="color:#1F7A6A">'+(m.stock?m.stock.toLocaleString('en-IN')+' kg':'&mdash;')+'</td>'+
+      '<td class="r'+(buy?' badtx':'')+'" style="font-weight:600">'+(buy?buy.toLocaleString('en-IN')+' kg':'&mdash;')+'</td>'+
+      '<td class="r">&#8377;'+m.rate+'/kg</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="sect"><div class="sh">Procurement</div>'+
+   '<div class="kv"><span class="k">Purchase order</span><span class="v'+(x.po?'':(c.purchase>0?' bad':''))+'">'+(x.po?x.po.no+' &middot; '+x.po.status:(c.purchase>0?'Not issued':'Not required'))+'</span></div>'+
+   '<div class="kv"><span class="k">Supplier lead time</span><span class="v">'+x.lead+' days</span></div>'+
+   '<div class="kv"><span class="k">Latest PO date</span><span class="v'+(!x.po&&c.purchase>0&&c.poBy<TODAY?' bad':'')+'">'+d(c.poBy)+'</span></div>'+
+   '<div class="kv"><span class="k">Required delivery date</span><span class="v">'+d(c.deliverBy)+'</span></div>'+
+   '<div class="kv"><span class="k">Expected delivery</span><span class="v'+(c.eta!=null?(c.eta>c.deliverBy?' bad':' ok'):'')+'">'+(c.eta!=null?d(c.eta)+(x.po.confirmed?' &middot; confirmed':' &middot; estimated'):'&mdash;')+'</span></div>'+
+   '<div class="kv"><span class="k">Production date</span><span class="v">'+d(x.prod)+'</span></div></div>';
+  if(x.alt)h+='<div class="sect"><div class="sh">Approved alternative material</div>'+
+   '<div class="kv"><span class="k">'+x.alt.code+' &middot; '+x.alt.name+'</span><span class="v">'+fmtT(x.alt.qty)+'</span></div>'+
+   '<div class="kv"><span class="k">Supplier</span><span class="v">'+x.alt.sup+'</span></div>'+
+   '<div class="kv"><span class="k">Approval</span><span class="v warn">'+x.alt.approved+'</span></div></div>';
+  h+='<div class="dr-acts">'+(c.purchase>0&&!x.po?'<button class="btn btn-dark" data-a="Create purchase order">Create purchase order</button>':'')+
+   '<button class="btn" data-a="View MRP requirement">View MRP requirement</button>'+
+   '<button class="btn" data-a="View supplier quotes">View supplier quotes</button>'+
+   '<button class="btn" data-a="Open production plan">Open production plan</button></div></div>';
+  drawer.innerHTML=h;scrim.classList.add('open');drawer.classList.add('open');
+  document.getElementById('drx').onclick=closeDrawer;
+  drawer.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){toast("Would open: "+b.dataset.a);};});
+}
+renderChart();
+</script></body></html>

@@ -1,0 +1,616 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES
+  PLANNING
+  PROCUREMENT
+  PRODUCTION
+  STORE
+  MANAGEMENT
+}
+
+enum RecordStatus {
+  DRAFT
+  FROZEN
+  APPROVED
+  CANCELLED
+}
+
+enum MachineStatus {
+  RUNNING
+  MAINTENANCE
+  STOPPED
+}
+
+enum InventoryType {
+  RAW_MATERIAL
+  FINISHED_GOODS
+  WIP
+}
+
+enum MovementType {
+  RECEIPT
+  ISSUE
+  PRODUCTION_OUTPUT
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+}
+
+enum RfqStatus {
+  DRAFT
+  SENT
+  QUOTATIONS_RECEIVED
+  AWARDED
+  CLOSED
+}
+
+enum PoStatus {
+  OPEN
+  PARTIALLY_RECEIVED
+  CLOSED
+  CANCELLED
+}
+
+enum ProductionPlanStatus {
+  GENERATED
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum Shift {
+  A
+  B
+  C
+}
+
+enum ProcurementMode {
+  AD_HOC
+  MOU
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum GrnStatus {
+  POSTED
+  CANCELLED
+}
+
+enum DataSource {
+  MANUAL
+  SENSOR
+  CAMERA
+}
+
+enum DailyMachineState {
+  RUNNING
+  IDLE
+  BREAKDOWN
+}
+
+enum CreditStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  DISPUTED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  salesPlans   SalesPlan[]
+  auditLogs    AuditLog[]
+  materialSubstitutions MaterialSubstitution[]
+}
+
+model Grade {
+  id          String              @id @default(cuid())
+  code        String              @unique
+  name        String
+  category    String
+  description String?
+  unit        String              @default("Ton")
+  lossNormPct Float               @default(5)
+  productFamily String            @default("PP")
+  colorName    String             @default("Natural")
+  colorSequence Int               @default(10)
+  sellingPricePerKg Float         @default(120)
+  notes       String?
+  active      Boolean             @default(true)
+  recipes     Recipe[]
+  salesLines  SalesPlanLine[]
+  capabilities MachineCapability[]
+  productionPlanLines ProductionPlanLine[]
+  productionEntries ProductionEntry[]
+}
+
+model Material {
+  id                String       @id @default(cuid())
+  code              String       @unique
+  name              String
+  type              String
+  primaryVendorName String?
+  alternateVendorName String?
+  baseRatePerKg     Float
+  unit              String       @default("kg")
+  leadTimeDays      Int          @default(7)
+  substitutionGroup String?
+  remarks           String?
+  active            Boolean      @default(true)
+  recipeLines       RecipeLine[]
+  inventoryLots     InventoryLot[]
+  rfqs              Rfq[]
+  quotationLines    Quotation[]
+  poLines            PurchaseOrderLine[]
+  mrpLines           MrpLine[]
+  vendorMaterials    VendorMaterial[]
+  originalSubstitutions MaterialSubstitution[] @relation("OriginalMaterial")
+  alternativeSubstitutions MaterialSubstitution[] @relation("AlternativeMaterial")
+  procurementMous ProcurementMou[]
+  grnLines GoodsReceiptLine[]
+}
+
+model Recipe {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  gradeId       String
+  name          String
+  version       String
+  effectiveDate DateTime
+  status        String       @default("Active")
+  notes         String?
+  grade         Grade        @relation(fields: [gradeId], references: [id])
+  lines         RecipeLine[]
+}
+
+model RecipeLine {
+  id           String   @id @default(cuid())
+  recipeId     String
+  materialId   String
+  lineNo       Int
+  qtyPerTonKg  Float
+  percentage   Float
+  notes        String?
+  recipe       Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  material     Material @relation(fields: [materialId], references: [id])
+  @@unique([recipeId, lineNo])
+}
+
+model SalesPlan {
+  id          String          @id @default(cuid())
+  month       String
+  name        String
+  status      RecordStatus    @default(DRAFT)
+  createdById String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  frozenAt    DateTime?
+  createdBy   User            @relation(fields: [createdById], references: [id])
+  lines       SalesPlanLine[]
+  mrpRuns     MrpRun[]
+  productionPlans ProductionPlan[]
+  materialSubstitutions MaterialSubstitution[]
+  @@index([month, status])
+}
+
+model SalesPlanLine {
+  id             String    @id @default(cuid())
+  salesPlanId    String
+  salesperson    String
+  gradeId        String
+  quantityTon    Float
+  deliveryDate   DateTime
+  customerRegion String?
+  customerName   String?
+  notes          String?
+  actualTon      Float     @default(0)
+  salesPlan      SalesPlan @relation(fields: [salesPlanId], references: [id], onDelete: Cascade)
+  grade          Grade     @relation(fields: [gradeId], references: [id])
+}
+
+model Machine {
+  id               String              @id @default(cuid())
+  code             String              @unique
+  name             String
+  capacityTonPerDay Float
+  status           MachineStatus       @default(RUNNING)
+  location         String?
+  changeoverHours  Float               @default(2)
+  productFamily    String              @default("PP")
+  operatorCount    Int                 @default(4)
+  packagingStaffCount Int              @default(1)
+  powerKw          Float               @default(110)
+  manpowerCostPerShift Float           @default(5500)
+  capabilities     MachineCapability[]
+  planLines        ProductionPlanLine[]
+  productionEntries ProductionEntry[]
+  dailyStatuses    MachineDailyStatus[]
+}
+
+model MachineCapability {
+  id        String  @id @default(cuid())
+  machineId String
+  gradeId   String
+  efficiencyPct Float @default(100)
+  machine   Machine @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  grade     Grade   @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  @@unique([machineId, gradeId])
+}
+
+model Vendor {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  email       String?
+  phone       String?
+  address     String?
+  approved    Boolean          @default(true)
+  materials   VendorMaterial[]
+  rfqVendors  RfqVendor[]
+  quotations  Quotation[]
+  purchaseOrders PurchaseOrder[]
+  procurementMous ProcurementMou[]
+  goodsReceipts GoodsReceiptNote[]
+}
+
+model VendorMaterial {
+  id         String   @id @default(cuid())
+  vendorId   String
+  materialId String
+  approved   Boolean  @default(true)
+  lastRate   Float?
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  @@unique([vendorId, materialId])
+}
+
+model InventoryLot {
+  id          String        @id @default(cuid())
+  itemType    InventoryType
+  materialId  String?
+  rackSlotId  String?
+  gradeCode   String?
+  itemName    String
+  location    String
+  quantityKg  Float
+  batchLot    String
+  receivedAt  DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  notes       String?
+  material    Material?     @relation(fields: [materialId], references: [id])
+  rackSlot    RackSlot?      @relation(fields: [rackSlotId], references: [id])
+  movements   InventoryMovement[]
+  grnLines    GoodsReceiptLine[]
+  @@index([itemType, gradeCode])
+  @@index([materialId])
+  @@index([rackSlotId])
+}
+
+model WarehouseRack {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  name        String
+  zone        String
+  aisle       String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  slots       RackSlot[]
+}
+
+model RackSlot {
+  id            String          @id @default(cuid())
+  rackId        String
+  code          String          @unique
+  bayNo         Int
+  levelNo       Int
+  maxCapacityKg Float           @default(1000)
+  rack          WarehouseRack   @relation(fields: [rackId], references: [id], onDelete: Cascade)
+  lots          InventoryLot[]
+  @@unique([rackId, bayNo, levelNo])
+  @@index([rackId, levelNo, bayNo])
+}
+
+model InventoryMovement {
+  id             String       @id @default(cuid())
+  inventoryLotId String
+  movementType   MovementType
+  quantityKg     Float
+  referenceType  String?
+  referenceId    String?
+  reason         String?
+  createdAt      DateTime     @default(now())
+  inventoryLot   InventoryLot @relation(fields: [inventoryLotId], references: [id], onDelete: Cascade)
+}
+
+model MrpRun {
+  id          String      @id @default(cuid())
+  salesPlanId String
+  runAt       DateTime    @default(now())
+  status      String      @default("COMPLETED")
+  totalGrossKg Float
+  totalNetKg   Float
+  salesPlan   SalesPlan   @relation(fields: [salesPlanId], references: [id])
+  lines       MrpLine[]
+}
+
+model MrpLine {
+  id            String   @id @default(cuid())
+  mrpRunId      String
+  materialId    String
+  grossRequiredKg Float
+  inventoryKg   Float
+  netRequiredKg Float
+  estimatedCost Float
+  detailsJson   String
+  mrpRun        MrpRun   @relation(fields: [mrpRunId], references: [id], onDelete: Cascade)
+  material      Material @relation(fields: [materialId], references: [id])
+  @@unique([mrpRunId, materialId])
+}
+
+model Rfq {
+  id          String      @id @default(cuid())
+  number      String      @unique
+  materialId  String
+  quantityKg  Float
+  requiredBy  DateTime
+  status      RfqStatus   @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  notes       String?
+  material    Material    @relation(fields: [materialId], references: [id])
+  vendors     RfqVendor[]
+  quotations  Quotation[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model RfqVendor {
+  id       String @id @default(cuid())
+  rfqId    String
+  vendorId String
+  sentAt   DateTime?
+  rfq      Rfq    @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  vendor   Vendor @relation(fields: [vendorId], references: [id])
+  @@unique([rfqId, vendorId])
+}
+
+model Quotation {
+  id           String   @id @default(cuid())
+  rfqId        String
+  vendorId     String
+  materialId   String
+  ratePerKg    Float
+  availableKg  Float
+  leadTimeDays Int
+  validityDate DateTime
+  selected     Boolean  @default(false)
+  remarks      String?
+  rfq          Rfq      @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  vendor       Vendor   @relation(fields: [vendorId], references: [id])
+  material     Material @relation(fields: [materialId], references: [id])
+}
+
+model PurchaseOrder {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  rfqId       String?
+  vendorId    String
+  orderDate   DateTime  @default(now())
+  expectedDate DateTime
+  status      PoStatus  @default(OPEN)
+  totalAmount Float
+  procurementMode ProcurementMode @default(AD_HOC)
+  mouId       String?
+  emailStatus EmailStatus @default(QUEUED)
+  notes       String?
+  rfq         Rfq?      @relation(fields: [rfqId], references: [id])
+  vendor      Vendor    @relation(fields: [vendorId], references: [id])
+  lines       PurchaseOrderLine[]
+  mou         ProcurementMou? @relation(fields: [mouId], references: [id])
+  goodsReceipts GoodsReceiptNote[]
+}
+
+model PurchaseOrderLine {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  materialId      String
+  quantityKg      Float
+  ratePerKg       Float
+  receivedKg      Float         @default(0)
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  material        Material      @relation(fields: [materialId], references: [id])
+  grnLines        GoodsReceiptLine[]
+}
+
+model ProductionPlan {
+  id          String               @id @default(cuid())
+  salesPlanId String
+  name        String
+  status      ProductionPlanStatus @default(GENERATED)
+  generatedAt DateTime             @default(now())
+  approvedAt  DateTime?
+  notes       String?
+  salesPlan   SalesPlan            @relation(fields: [salesPlanId], references: [id])
+  lines       ProductionPlanLine[]
+}
+
+model ProductionPlanLine {
+  id               String         @id @default(cuid())
+  productionPlanId String
+  date             DateTime
+  machineId        String
+  gradeId          String
+  plannedQtyTon    Float
+  expectedInputKg  Float
+  sequenceNo       Int
+  riskReason       String?
+  productionPlan   ProductionPlan @relation(fields: [productionPlanId], references: [id], onDelete: Cascade)
+  machine          Machine        @relation(fields: [machineId], references: [id])
+  grade            Grade          @relation(fields: [gradeId], references: [id])
+  @@index([date, machineId])
+}
+
+model ProductionEntry {
+  id            String    @id @default(cuid())
+  date          DateTime
+  shift         Shift
+  machineId     String
+  gradeId       String
+  inputKg       Float
+  outputKg      Float
+  bagCount      Int
+  bagWeightKg   Float     @default(25)
+  lossKg        Float
+  lossPct       Float
+  abnormalLoss  Boolean   @default(false)
+  supervisor    String
+  source        DataSource @default(MANUAL)
+  externalRef   String?    @unique
+  notes         String?
+  createdAt     DateTime  @default(now())
+  machine       Machine   @relation(fields: [machineId], references: [id])
+  grade         Grade     @relation(fields: [gradeId], references: [id])
+}
+
+model MachineDailyStatus {
+  id        String            @id @default(cuid())
+  machineId String
+  date      DateTime
+  status    DailyMachineState
+  notes     String?
+  createdAt DateTime          @default(now())
+  machine   Machine           @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  @@unique([machineId, date])
+  @@index([date, status])
+}
+
+model CustomerCredit {
+  id                String       @id @default(cuid())
+  invoiceNo         String       @unique
+  customerName      String
+  invoiceDate       DateTime
+  dueDate           DateTime
+  amount            Float
+  outstandingAmount Float
+  status            CreditStatus @default(OPEN)
+  notes             String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  @@index([status, dueDate])
+}
+
+model MaterialSubstitution {
+  id                    String   @id @default(cuid())
+  salesPlanId           String
+  originalMaterialId    String
+  alternativeMaterialId String
+  allocationPct         Float    @default(100)
+  createdById           String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  salesPlan             SalesPlan @relation(fields: [salesPlanId], references: [id], onDelete: Cascade)
+  originalMaterial      Material @relation("OriginalMaterial", fields: [originalMaterialId], references: [id])
+  alternativeMaterial   Material @relation("AlternativeMaterial", fields: [alternativeMaterialId], references: [id])
+  createdBy             User @relation(fields: [createdById], references: [id])
+  @@unique([salesPlanId, originalMaterialId])
+}
+
+model ProcurementMou {
+  id                  String   @id @default(cuid())
+  number              String   @unique
+  vendorId            String
+  materialId          String
+  annualQuantityKg    Float
+  releasedQuantityKg  Float    @default(0)
+  ratePerKg           Float
+  startDate           DateTime
+  endDate             DateTime
+  status              String   @default("ACTIVE")
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  vendor              Vendor   @relation(fields: [vendorId], references: [id])
+  material            Material @relation(fields: [materialId], references: [id])
+  purchaseOrders      PurchaseOrder[]
+  @@index([status, endDate])
+}
+
+model GoodsReceiptNote {
+  id              String    @id @default(cuid())
+  number          String    @unique
+  purchaseOrderId String
+  vendorId        String
+  gateEntryAt     DateTime  @default(now())
+  vehicleNumber   String?
+  invoiceNumber   String?
+  receivedBy      String
+  status          GrnStatus @default(POSTED)
+  createdAt       DateTime  @default(now())
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  vendor          Vendor @relation(fields: [vendorId], references: [id])
+  lines           GoodsReceiptLine[]
+}
+
+model GoodsReceiptLine {
+  id                  String @id @default(cuid())
+  goodsReceiptNoteId  String
+  purchaseOrderLineId String
+  materialId          String
+  inventoryLotId      String
+  quantityKg          Float
+  batchLot            String
+  goodsReceiptNote    GoodsReceiptNote @relation(fields: [goodsReceiptNoteId], references: [id], onDelete: Cascade)
+  purchaseOrderLine   PurchaseOrderLine @relation(fields: [purchaseOrderLineId], references: [id])
+  material            Material @relation(fields: [materialId], references: [id])
+  inventoryLot        InventoryLot @relation(fields: [inventoryLotId], references: [id])
+}
+
+model OutboundEmail {
+  id                String      @id @default(cuid())
+  to                String
+  subject           String
+  body              String
+  status            EmailStatus @default(QUEUED)
+  providerMessageId String?
+  error             String?
+  entityType        String?
+  entityId          String?
+  createdAt         DateTime    @default(now())
+  sentAt            DateTime?
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+}
+
+model AppSetting {
+  id        String @id @default(cuid())
+  key       String @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyFlow &middot; Reports &amp; Exports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EFEFEC; --panel:#F6F6F4; --card:#FFFFFF;
+  --ink:#212429; --ink-2:#666D78; --ink-3:#A3A9B3;
+  --hair:#EDEDEB; --rest:#E2E3E0; --slate:#2E3238;
+  --teal:#2E9E8B; --teal-wash:#EAF4F1;
+  --shadow-card:0 1px 2px rgba(24,28,34,.04),0 8px 24px rgba(24,28,34,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:14px}
+.panel{background:var(--panel);border-radius:26px;padding:24px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 4px 16px}
+.hd h1{font-size:1.35rem;font-weight:600;letter-spacing:-.02em}
+.hd .sub{font-size:.75rem;color:var(--ink-2);margin-top:3px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* filter bar */
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chipsel{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--hair);border-radius:999px;padding:6px 8px 6px 13px;font-size:.77rem;font-weight:500}
+.chipsel .cl{font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.chipsel select{border:none;background:none;font-weight:500;appearance:none;padding-right:16px;cursor:pointer;outline:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='%23A3A9B3' stroke-width='1.4'/></svg>");
+  background-repeat:no-repeat;background-position:right center}
+
+/* groups */
+.grp{margin-top:6px}
+.grp-h{font-size:.64rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:14px 4px 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+
+/* card */
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow-card);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.card .t{font-size:.92rem;font-weight:600}
+.card .d{font-size:.74rem;color:var(--ink-2);line-height:1.45}
+.card .meta{font-size:.68rem;color:var(--ink-3);margin-top:2px}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+
+/* split download button */
+.dlwrap{display:flex;position:relative}
+.dl{border:none;background:var(--slate);color:#fff;font-size:.76rem;font-weight:600;padding:8px 15px;border-radius:999px 0 0 999px;cursor:pointer}
+.dl:hover{background:#1B1E22}
+.dlc{border:none;border-left:1px solid rgba(255,255,255,.22);background:var(--slate);color:#fff;font-size:.66rem;font-weight:600;padding:8px 12px 8px 10px;border-radius:0 999px 999px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.dlc:hover{background:#1B1E22}
+.dlc svg{opacity:.7}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:0 10px 30px rgba(24,28,34,.12);min-width:132px;padding:5px;display:none;z-index:10}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;background:none;padding:8px 11px;border-radius:8px;font-size:.76rem;font-weight:500;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--panel)}
+.menu button .tick{color:var(--teal);font-weight:600;visibility:hidden}
+.menu button.on .tick{visibility:visible}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;font-size:.8rem;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="panel">
+
+  <div class="hd">
+    <div>
+      <h1>Reports &amp; exports</h1>
+      <div class="sub">Standard operating reports. Filters apply to every download on this page.</div>
+    </div>
+    <div class="fbar">
+      <div class="chipsel"><span class="cl">Period</span>
+        <select id="fPeriod">
+          <option>July 2026</option>
+          <option>June 2026</option>
+          <option>Last 90 days</option>
+          <option>Custom range&hellip;</option>
+        </select>
+      </div>
+      <div class="chipsel"><span class="cl">Plant</span>
+        <select id="fPlant">
+          <option>All plants</option>
+          <option>Plant A</option>
+          <option>Plant B</option>
+          <option>Plant C</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-h">Planning</div>
+    <div class="cards">
+
+      <div class="card" data-r="sales-plan">
+        <div class="t">Sales plan</div>
+        <div class="d">Customer commitments by salesperson, grade and month, with freeze status.</div>
+        <div class="meta">Updated today &middot; 68 records</div>
+        <div class="row"><span></span>
+          <div class="dlwrap">
+            <button class="dl">Download</button>
+            <button class="dlc" aria-haspopup="true">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-r="mrp-requirement">
+        <div class="t">MRP requirement</div>
+        <div class="d">Gross requirement, stock netting, purchase quantities and estimated spend.</div>
+        <div class="meta">Generated 28 Jul &middot; 42 records</div>
+        <div class="row"><span></span>
+          <div class="dlwrap">
+            <button class="dl">Download</button>
+            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-h">Operations</div>
+    <div class="cards">
+
+      <div class="card" data-r="procurement">
+        <div class="t">Procurement</div>
+        <div class="d">Purchase orders, RFQ awards and MOU releases with receipt status.</div>
+        <div class="meta">Updated today &middot; 57 records</div>
+        <div class="row"><span></span>
+          <div class="dlwrap">
+            <button class="dl">Download</button>
+            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-r="inventory">
+        <div class="t">Inventory</div>
+        <div class="d">Lot-level stock with location, age and valuation across all zones.</div>
+        <div class="meta">Live &middot; 11 lots &middot; 40.0 T</div>
+        <div class="row"><span></span>
+          <div class="dlwrap">
+            <button class="dl">Download</button>
+            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-r="production">
+        <div class="t">Production</div>
+        <div class="d">Machine, shift, input, output, loss and source for every entry.</div>
+        <div class="meta">Updated today &middot; 248 records</div>
+        <div class="row"><span></span>
+          <div class="dlwrap">
+            <button class="dl">Download</button>
+            <button class="dlc">Excel <svg width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.4"/></svg></button>
+            <div class="menu"><button class="on" data-f="Excel">Excel <span class="tick">&#10003;</span></button><button data-f="PDF">PDF <span class="tick">&#10003;</span></button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3200);}
+
+document.querySelectorAll('.card').forEach(function(card){
+  var wrap=card.querySelector('.dlwrap'),
+      caret=wrap.querySelector('.dlc'),
+      menu=wrap.querySelector('.menu'),
+      main=wrap.querySelector('.dl');
+  var fmt="Excel";
+
+  caret.onclick=function(e){
+    e.stopPropagation();
+    document.querySelectorAll('.menu.open').forEach(function(m){if(m!==menu)m.classList.remove('open');});
+    menu.classList.toggle('open');
+  };
+  menu.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(e){
+      e.stopPropagation();
+      fmt=b.dataset.f;
+      menu.querySelectorAll('button').forEach(function(o){o.classList.toggle('on',o===b);});
+      caret.childNodes[0].textContent=fmt+" ";
+      menu.classList.remove('open');
+    };
+  });
+  main.onclick=function(){
+    var period=document.getElementById('fPeriod').value,
+        plant=document.getElementById('fPlant').value;
+    toast(card.querySelector('.t').textContent+" &middot; "+fmt+" &mdash; "+period+(plant!=="All plants"?" &mdash; "+plant:"")+" &mdash; download started");
+  };
+});
+document.addEventListener('click',function(){document.querySelectorAll('.menu.open').forEach(function(m){m.classList.remove('open');});});
+</script>
+</body>
+</html>
+

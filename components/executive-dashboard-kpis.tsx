@@ -1,0 +1,72 @@
+import type { LucideIcon } from "lucide-react";
+
+import type { DashboardKpi, DashboardKpiTone } from "@/lib/dashboard-kpis";
+import { Boxes, Factory, Gauge, ShoppingCart } from "@/components/icons";
+
+const toneStyles: Record<
+  DashboardKpiTone,
+  { icon: LucideIcon; iconClassName: string }
+> = {
+  blue: { icon: Factory, iconClassName: "bg-[#ecf1f7] text-[#4a6fa5]" },
+  amber: { icon: ShoppingCart, iconClassName: "bg-[#fbf0dc] text-[#c98518]" },
+  teal: { icon: Boxes, iconClassName: "bg-[#eaf4f1] text-[#2e9e8b]" },
+  coral: { icon: Gauge, iconClassName: "bg-[#fbeae9] text-[#ee6461]" },
+};
+
+function DashboardKpiCard({ kpi }: { kpi: DashboardKpi }) {
+  const { icon: Icon, iconClassName } = toneStyles[kpi.tone];
+
+  return (
+    <article className="relative rounded-[18px] bg-white px-[22px] py-5 shadow-[0_1px_2px_rgba(24,28,34,0.04),0_8px_24px_rgba(24,28,34,0.05)]">
+      <div className="mb-4 flex items-start justify-between">
+        <div className={`grid h-9 w-9 place-items-center rounded-[10px] ${iconClassName}`}>
+          <Icon aria-hidden="true" size={17} strokeWidth={1.5} />
+        </div>
+        {kpi.badge && (
+          <span className="rounded-full bg-[#fbeae9] px-[9px] py-[3px] text-[0.64rem] font-semibold tracking-[0.04em] text-[#c33d3a]">
+            {kpi.badge}
+          </span>
+        )}
+      </div>
+      <div className="text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-[#a3a9b3]">
+        {kpi.label}
+      </div>
+      <div className="mt-1.5 text-[1.72rem] font-semibold leading-[1.05] tracking-[-0.03em] text-[#212429] tabular-nums">
+        {kpi.value}
+    <span className="ml-1 text-[0.92rem] font-normal text-[#a3a9b3]">{kpi.unit}</span>
+      </div>
+      <div className="mt-2 text-[0.73rem] leading-[1.45] text-[#666d78]">{kpi.subtitle}</div>
+    </article>
+  );
+}
+
+export function ExecutiveDashboardKpis({ kpis }: { kpis: DashboardKpi[] }) {
+  return (
+    <section
+      aria-labelledby="executive-dashboard-heading"
+      className="mb-6 rounded-[26px] bg-[#f6f6f4] p-[26px]"
+      style={{
+        fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
+        letterSpacing: "-0.005em",
+      }}
+    >
+      <header className="px-1.5 pb-[22px]">
+        <h1
+          id="executive-dashboard-heading"
+          className="text-[1.5rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[#212429]"
+        >
+          Executive dashboard
+        </h1>
+        <p className="mt-[5px] max-w-[72ch] text-[0.79rem] leading-[1.5] text-[#666d78]">
+          A management view of demand, production performance, machine availability, aging exposure, and operational exceptions.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1081px]:grid-cols-4">
+        {kpis.map((kpi) => (
+          <DashboardKpiCard key={kpi.key} kpi={kpi} />
+        ))}
+      </div>
+    </section>
+  );
+}

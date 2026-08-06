@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyFlow &middot; Factory Inventory Layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EFEFEC; --panel:#F6F6F4; --card:#FFFFFF;
+  --ink:#212429; --ink-2:#5C636E; --ink-3:#8A919C;
+  --hair:#E4E4E1; --rest:#E2E3E0; --slate:#2E3238;
+  --teal:#2E9E8B; --teal-wash:#EAF4F1;
+  --amber:#E9A02F; --amber-wash:#FBF0DC;
+  --orange:#E07B39; --orange-wash:#FBEFE4;
+  --coral:#EE6461; --coral-wash:#FBEAE9;
+  --blue:#4A6FA5; --blue-wash:#ECF1F7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+.page{background:var(--panel);border-radius:12px;padding:18px 20px}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px}
+.hd h1{font-size:1.24rem;font-weight:600;letter-spacing:-.02em}
+.hd .sub{font-size:.75rem;color:var(--ink-2);margin-top:3px}
+.hd-r{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ts{font-size:.7rem;color:var(--ink-3)}
+.btn{border:1px solid var(--hair);background:#fff;border-radius:8px;font-size:.76rem;font-weight:600;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink-3)}
+.btn-dark{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn-dark:hover{background:#1B1E22}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.strip{display:flex;background:#fff;border:1px solid var(--hair);border-radius:10px;padding:9px 2px;flex-wrap:wrap}
+.strip .m{padding:3px 16px;border-left:1px solid var(--hair);min-width:126px;cursor:pointer;background:none;border-top:none;border-right:none;border-bottom:none;text-align:left;border-radius:6px}
+.strip .m:first-child{border-left:none}
+.strip .m:hover .mv{color:var(--teal)}
+.strip .m.on{background:var(--teal-wash)}
+.strip .mv{font-size:.93rem;font-weight:600;letter-spacing:-.02em}
+.strip .ms{font-size:.66rem;color:var(--ink-2);margin-top:1px}
+.strip .mv.warn{color:#B95F24}
+
+.tabs{display:flex;gap:2px;background:#fff;border:1px solid var(--hair);border-radius:8px;padding:3px;width:fit-content;margin-top:10px}
+.tabs button{border:none;background:none;font-size:.76rem;font-weight:600;color:var(--ink-3);padding:6px 14px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--slate);color:#fff}
+
+.tb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.search{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--hair);border-radius:8px;padding:6px 10px;min-width:250px;position:relative}
+.search input{border:none;background:none;outline:none;font-size:.76rem;width:100%}
+.search input::placeholder{color:var(--ink-3)}
+.results{position:absolute;top:calc(100% + 5px);left:0;right:0;background:#fff;border:1px solid var(--hair);border-radius:10px;box-shadow:0 12px 32px rgba(24,28,34,.14);z-index:30;padding:4px;display:none;max-height:270px;overflow-y:auto}
+.results.open{display:block}
+.results button{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 9px;border-radius:7px;cursor:pointer}
+.results button:hover{background:var(--panel)}
+.results .rt{font-size:.74rem;font-weight:600}
+.results .rs{font-size:.65rem;color:var(--ink-2);margin-top:1px}
+.in{border:1px solid var(--hair);border-radius:8px;background:#fff;padding:6px 26px 6px 10px;font-size:.74rem;font-weight:500;outline:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='%238A919C' stroke-width='1.4'/></svg>");
+  background-repeat:no-repeat;background-position:right 9px center}
+.in:focus{border-color:var(--teal)}
+.seg{display:flex;background:#fff;border:1px solid var(--hair);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:none;background:none;font-size:.72rem;font-weight:600;color:var(--ink-3);padding:5px 11px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--slate);color:#fff}
+.fpop{position:relative}
+.fmenu{position:absolute;top:calc(100% + 5px);left:0;background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:0 12px 32px rgba(24,28,34,.14);z-index:30;padding:11px 13px;display:none;min-width:230px}
+.fmenu.open{display:block}
+.fmenu .f{margin-top:9px}.fmenu .f:first-child{margin-top:0}
+.fmenu label{font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:4px}
+.fmenu .in{width:100%}
+.clearf{font-size:.71rem;font-weight:600;color:var(--teal);border:none;background:none;cursor:pointer;padding:6px 2px 0}
+.fcount{background:var(--teal);color:#fff;border-radius:999px;font-size:.6rem;font-weight:600;padding:1px 6px;margin-left:2px}
+
+/* assign banner */
+.assignbar{display:flex;align-items:center;gap:12px;background:var(--slate);color:#fff;border-radius:10px;padding:9px 14px;margin-top:10px;font-size:.77rem;flex-wrap:wrap}
+.assignbar b{font-weight:600}
+.assignbar .x{margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:999px;padding:4px 12px;font-size:.7rem;font-weight:600;cursor:pointer}
+
+/* zone sections */
+.zone{background:#fff;border:1px solid var(--hair);border-radius:10px;margin-top:10px;overflow:hidden}
+.zone-h{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;border-bottom:1px solid var(--hair);flex-wrap:wrap;cursor:pointer}
+.zone-h:hover{background:#FBFBFA}
+.zone-h .zt{font-size:.83rem;font-weight:600}
+.zone-h .zs{font-size:.69rem;color:var(--ink-2);margin-top:2px}
+.zone-h .zr{font-size:.72rem;color:var(--ink-2);text-align:right}
+.zone-h .zr b{font-weight:600;color:var(--ink)}
+.zone-h .alert{font-size:.66rem;font-weight:600;color:#B95F24;background:var(--orange-wash);border-radius:999px;padding:2px 9px;margin-left:8px}
+.rackrow{display:flex;gap:20px;padding:12px 14px 14px;overflow-x:auto;align-items:flex-start}
+.rackblk{flex:0 0 auto}
+.rackblk .rname{border:none;background:none;font-size:.74rem;font-weight:600;padding:2px 4px 5px;cursor:pointer;border-radius:6px;display:block;text-align:center;width:100%}
+.rackblk .rname:hover{background:var(--panel)}
+.rackblk .rname.on{background:var(--slate);color:#fff}
+.rackblk .rname .rp{font-size:.63rem;color:var(--ink-3);font-weight:400;display:block;margin-top:1px}
+.rackblk .rname.on .rp{color:#B9BFC8}
+.rgrid{display:grid;gap:3px}
+.lvl{border:none;background:none;font-size:.6rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;padding:0 3px}
+.lvl:hover{background:var(--panel);color:var(--ink-2)}
+.lvl.on{background:var(--slate);color:#fff}
+.bay{border:none;background:none;font-size:.58rem;font-weight:600;color:var(--ink-3);text-align:center;cursor:pointer;border-radius:5px;padding:3px 0}
+.bay:hover{background:var(--panel);color:var(--ink-2)}
+.bay.on{background:var(--slate);color:#fff}
+.cell{border:1.5px solid #DFE0DC;border-radius:5px;background:#FAFAF8;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;position:relative}
+.cell:hover{border-color:var(--ink);z-index:2}
+.cell.sel{border-color:var(--ink);box-shadow:0 0 0 2px rgba(33,36,41,.16);z-index:2}
+.cell .pc{font-size:.6rem;font-weight:600;line-height:1}
+.cell .q{font-size:.55rem;line-height:1.1;opacity:.8}
+.cell .code{font-size:.56rem;font-weight:600;line-height:1.1}
+.cell.dim{opacity:.22}
+.cell.rec::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--teal);border:2px solid #fff}
+.cell.pulse{animation:pls 1.4s ease-out 2}
+@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(46,158,139,0)}50%{box-shadow:0 0 0 5px rgba(46,158,139,.45)}}
+.mode-compact .cell{width:34px;height:26px}
+.mode-compact .lvl{width:22px}
+.mode-detailed .cell{width:74px;height:52px}
+.mode-detailed .lvl{width:26px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:.67rem;color:var(--ink-2);padding:9px 2px 0;margin-top:8px;border-top:1px solid var(--hair)}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.legend .d{width:12px;height:11px;border-radius:3px;border:1.5px solid #DFE0DC}
+
+/* tooltip */
+.tip{position:fixed;background:var(--slate);color:#fff;border-radius:9px;padding:8px 11px;font-size:.7rem;line-height:1.55;z-index:70;pointer-events:none;opacity:0;transition:opacity .12s;max-width:230px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.tip.show{opacity:1}
+.tip b{font-weight:600}
+.tip .h{font-size:.72rem;font-weight:600;display:block;margin-bottom:3px}
+.tip .m{color:#B9BFC8}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(21,24,29,.36);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:-420px;width:400px;max-width:94vw;height:100vh;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.16);transition:right .22s;z-index:50;overflow-y:auto}
+.drawer.open{right:0}
+.dr-h{padding:17px 20px 12px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dr-h .t{font-size:.93rem;font-weight:600}
+.dr-h .s{font-size:.71rem;color:var(--ink-2);margin-top:3px}
+.dr-h .x{border:none;background:var(--panel);border-radius:8px;width:28px;height:28px;cursor:pointer;color:var(--ink-2)}
+.dr-b{padding:12px 20px 24px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.77rem}
+.kv .k{color:var(--ink-2)}
+.kv .v{font-weight:600;text-align:right}
+.kv .v.bad{color:#C33D3A}.kv .v.warn{color:#B95F24}.kv .v.ok{color:#1F7A6A}
+.sect{margin-top:12px;padding-top:11px;border-top:1px solid var(--hair)}
+.sect .sh{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.stchip{display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px 3px 8px;border-radius:999px;margin-top:7px}
+.stchip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.dbtns{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.dbtns .btn{width:100%;justify-content:center}
+.pbar{height:5px;border-radius:3px;background:var(--rest);overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%}
+.mini{font-size:.7rem;color:var(--ink-2);line-height:1.6}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;font-size:.79rem;padding:11px 20px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="page">
+  <div class="hd">
+    <div>
+      <h1>Factory inventory layout</h1>
+      <div class="sub">Racks as column groups, bays as columns, levels as rows &mdash; every cell is one physical slot.</div>
+    </div>
+    <div class="hd-r">
+      <span class="ts" id="ts">Last updated 2 min ago</span>
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn btn-dark">Inventory register</button>
+    </div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="overview" class="on">Slot overview</button>
+    <button data-t="register">Rack register</button>
+  </div>
+
+  <div class="tb">
+    <div class="search">
+      <svg width="12" height="12" viewBox="0 0 13 13" fill="none"><circle cx="5.6" cy="5.6" r="4.1" stroke="#8A919C" stroke-width="1.4"/><path d="M8.8 8.8l3 3" stroke="#8A919C" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input id="q" placeholder="Search material, lot, rack, slot, GRN or supplier">
+      <div class="results" id="results"></div>
+    </div>
+    <select class="in" id="ovl">
+      <option value="occupancy">Overlay &middot; Occupancy</option>
+      <option value="age">Overlay &middot; Inventory age</option>
+      <option value="value">Overlay &middot; Stock value</option>
+      <option value="material">Overlay &middot; Material type</option>
+      <option value="quality">Overlay &middot; Quality status</option>
+      <option value="free">Overlay &middot; Free capacity</option>
+    </select>
+    <select class="in" id="zf"><option value="all">All zones</option><option value="rm">Raw material</option><option value="wip">WIP</option><option value="fg">Finished goods</option></select>
+    <select class="in" id="sf"><option value="all">All statuses</option><option value="empty">Empty</option><option value="avail">Available</option><option value="near">Near capacity</option><option value="full">Full</option><option value="blocked">Blocked</option><option value="reserved">Reserved</option><option value="hold">Quality hold</option></select>
+    <div class="fpop">
+      <button class="btn" id="fbtn">More filters <span class="fcount" id="fcount" style="display:none">0</span></button>
+      <div class="fmenu" id="fmenu">
+        <div class="f"><label>Material type</label><select class="in" id="ftype"><option value="all">All materials</option><option value="rm">Raw material</option><option value="wip">WIP</option><option value="fg">Finished goods</option></select></div>
+        <div class="f"><label>Inventory age</label><select class="in" id="fage"><option value="all">Any age</option><option value="0-30">0&ndash;30 days</option><option value="31-90">31&ndash;90 days</option><option value="91-180">91&ndash;180 days</option><option value="180+">Above 180 days</option></select></div>
+        <div class="f"><label>Quality status</label><select class="in" id="fqc"><option value="all">Any quality</option><option value="Approved">Approved</option><option value="Pending QC">Pending QC</option><option value="On hold">On hold</option></select></div>
+        <div class="f"><label>Free capacity</label><select class="in" id="ffree"><option value="all">Any</option><option value="gt2">Above 2 T free</option><option value="gt4">Above 4 T free</option></select></div>
+        <button class="clearf" id="clearf">Clear all filters</button>
+      </div>
+    </div>
+    <div class="seg" id="dens"><button data-d="compact" class="on">Compact</button><button data-d="detailed">Detailed</button></div>
+    <button class="btn btn-teal" id="assignBtn">Assign inventory</button>
+  </div>
+
+  <div id="assignbarWrap"></div>
+  <div id="body"></div>
+
+  <div class="legend">
+    <span><i class="d" style="background:#FAFAF8"></i>Empty</span>
+    <span><i class="d" style="background:#D6EBE4;border-color:#8FC9BC"></i>Available</span>
+    <span><i class="d" style="background:#FAE8C4;border-color:#E9A02F"></i>Near capacity</span>
+    <span><i class="d" style="background:#F8D3D1;border-color:#EE6461"></i>Full</span>
+    <span><i class="d" style="background:#E4E5E1;border-color:#9BA09B"></i>Blocked</span>
+    <span><i class="d" style="background:#fff;border-color:#4A6FA5;border-width:2px"></i>Reserved</span>
+    <span><i class="d" style="background:repeating-linear-gradient(-45deg,#E6E0D4,#E6E0D4 3px,#FAF6EE 3px,#FAF6EE 6px);border-color:#D8C9A8"></i>Quality hold</span>
+  </div>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script>
+//   DATA  
+var ZONES=[
+ {id:"rm",name:"Raw material",aisle:"Aisle A",racks:["RM-A01","RM-A02","RM-A03"]},
+ {id:"wip",name:"WIP / intermediate",aisle:"Aisle B",racks:["WIP-B01"]},
+ {id:"fg",name:"Finished goods",aisle:"Aisle C",racks:["FG-C01","FG-C02"]}
+];
+var RACKS={
+ "RM-A01":{zid:"rm",aisle:"A",cap:5000},"RM-A02":{zid:"rm",aisle:"A",cap:5000},"RM-A03":{zid:"rm",aisle:"A",cap:5000},
+ "WIP-B01":{zid:"wip",aisle:"B",cap:2000},
+ "FG-C01":{zid:"fg",aisle:"C",cap:3000},"FG-C02":{zid:"fg",aisle:"C",cap:3000}
+};
+function L(code,name,lot,kg,rate,age,qc,sup,grn){return{code:code,name:name,lot:lot,kg:kg,rate:rate,age:age,qc:qc||"Approved",sup:sup||" ",grn:grn||" "};}
+var S={};Object.keys(RACKS).forEach(function(r){S[r]={};});
+function put(r,k,lots,st,note){S[r][k]={lots:lots||[],st:st||null,note:note||null};}
+put("RM-A01","B1L1",[L("RM-001","Reliance PP Homopolymer","RM001-JUL26-C",2000,94,18,"Approved","Reliance Polymers","GRN-0129")]);
+put("RM-A01","B1L2",[L("RM-001","Reliance PP Homopolymer","RM001-JUL26-A",5000,94,18,"Approved","Reliance Polymers","GRN-0129")]);
+put("RM-A01","B1L3",[L("RM-001","Reliance PP Homopolymer","RM001-JUL26-B",5000,94,18,"Approved","Reliance Polymers","GRN-0129")]);
+put("RM-A01","B2L1",[L("RM-003","HPCL Random Copolymer","RM003-JUL26",3000,98,73,"Approved","HPCL Petrochem","GRN-0119")]);
+put("RM-A01","B2L2",[L("RM-005","Talc Powder","RM005-JUL26",2500,37,153,"Approved","Golcha Minerals","GRN-0102")]);
+put("RM-A01","B3L1",[L("RM-002","IOCL PP Homopolymer","RM002-JUL26-A",5000,95,43,"Approved","IOCL","GRN-0125")]);
+put("RM-A01","B3L2",[L("RM-002","IOCL PP Homopolymer","RM002-JUL26-B",3000,95,43,"Approved","IOCL","GRN-0125")]);
+put("RM-A01","B4L1",[L("RM-004","Impact Copolymer PP","RM004-JUL26",5000,102,108,"Approved","Supreme Petrochem","GRN-0111")]);
+put("RM-A02","B2L1",[],"reserved","Reserved &middot; RM-014 inbound GRN-0143");
+put("RM-A02","B4L3",[],"blocked","Blocked &middot; damaged upright &middot; ticket WH-118");
+put("RM-A03","B2L2",[L("RM-007","CaCO\u2083 Filler","RM007-DEC25",500,22,214,"On hold","20 Microns","GRN-0071")],"hold");
+put("WIP-B01","B1L1",[L("WIP-01","G1 compound &middot; un-pelletised","WIP-G1-APR26",1200,106,104)]);
+put("FG-C01","B1L2",[L("G1","PP GP Injection","FG-G1-JUL26-B",2500,118,48)],"reserved","Reserved &middot; Supreme Industries SO-118");
+put("FG-C01","B2L1",[L("G1","PP GP Injection","FG-G1-JUL26-A",2500,118,48)]);
+put("FG-C01","B2L2",[],"blocked","Blocked &middot; damaged upright &middot; ticket WH-114");
+put("FG-C01","B3L3",[L("G2","PP Film Grade","FG-G2-JUL26",2000,125,198),L("RM-008","Antioxidant Masterbatch","RM008-JUL26",800,260,11,"Approved","Baerlocher India","GRN-0138")]);
+var UNASSIGNED=[L("RM-014","Slip Additive","RM014-AUG26",1200,168,2,"Pending QC","Fine Organics","GRN-0143")];
+var AUDIT=[];
+var st={tab:"overview",dens:"compact",ovl:"occupancy",zf:"all",sf:"all",ftype:"all",fage:"all",fqc:"all",ffree:"all",
+        q:"",sel:null,selRack:null,selLvl:null,selBay:null,assign:null,pulse:null};
+
+//   HELPERS  
+function fmt(n){return n.toLocaleString('en-IN');}
+function tn(kg){return (kg/1000).toLocaleString('en-IN',{maximumFractionDigits:1})+" T";}
+function inr(n){return "&#8377;"+n.toLocaleString('en-IN');}
+function slot(r,k){return S[r][k]||null;}
+function kgOf(s){return s?s.lots.reduce(function(a,l){return a+l.kg;},0):0;}
+function code(r,k){return r+"-B0"+k[1]+"-L0"+k[3];}
+function keysOf(){var a=[];for(var l=3;l>=1;l--)for(var b=1;b<=4;b++)a.push("B"+b+"L"+l);return a;}
+function typeOf(c){return c.indexOf("RM")===0?"rm":c.indexOf("WIP")===0?"wip":"fg";}
+function state(r,k){
+  var s=slot(r,k);
+  if(s&&s.st==="blocked")return"blocked";
+  if(s&&s.st==="hold")return"hold";
+  var kg=kgOf(s),cap=RACKS[r].cap,p=100*kg/cap;
+  if(s&&s.st==="reserved"&&!kg)return"reserved";
+  if(p===0)return"empty";
+  if(p>=95)return"full";
+  if(p>=80)return"near";
+  return"avail";
+}
+var STL={empty:["Empty","#FAFAF8","#DFE0DC","#5C636E"],avail:["Available","#D6EBE4","#8FC9BC","#1F7A6A"],
+ near:["Near capacity","#FAE8C4","#E9A02F","#B27716"],full:["Full","#F8D3D1","#EE6461","#C33D3A"],
+ blocked:["Blocked","#E4E5E1","#9BA09B","#6E746E"],reserved:["Reserved","#fff","#4A6FA5","#4A6FA5"],
+ hold:["Quality hold","#FAF6EE","#D8C9A8","#B95F24"]};
+function ageHue(a){return a<=30?"#2E9E8B":a<=90?"#E9A02F":a<=180?"#E07B39":"#EE6461";}
+function valOf(s){return s?s.lots.reduce(function(a,l){return a+l.kg*l.rate;},0):0;}
+function ageMax(s){return s?s.lots.reduce(function(a,l){return Math.max(a,l.age);},0):0;}
+function inAge(a,b){if(b==="all")return true;if(b==="180+")return a>180;var p=b.split("-");return a>=+p[0]&&a<=+p[1];}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3200);}
+function stamp(){document.getElementById('ts').textContent="Last updated just now";}
+
+function match(r,k){
+  if(st.zf!=="all"&&RACKS[r].zid!==st.zf)return false;
+  if(st.sf!=="all"&&state(r,k)!==st.sf)return false;
+  var s=slot(r,k),lots=s?s.lots:[];
+  if(st.ftype!=="all"&&!lots.some(function(l){return typeOf(l.code)===st.ftype;}))return false;
+  if(st.fage!=="all"&&!lots.some(function(l){return inAge(l.age,st.fage);}))return false;
+  if(st.fqc!=="all"&&!lots.some(function(l){return l.qc===st.fqc;}))return false;
+  if(st.ffree!=="all"){
+    var free=RACKS[r].cap-kgOf(s);
+    if(st.ffree==="gt2"&&free<=2000)return false;
+    if(st.ffree==="gt4"&&free<=4000)return false;
+  }
+  if(st.q){
+    var q=st.q;
+    var hit=r.toLowerCase().indexOf(q)>-1||code(r,k).toLowerCase().indexOf(q)>-1||
+      lots.some(function(l){return l.code.toLowerCase().indexOf(q)>-1||l.lot.toLowerCase().indexOf(q)>-1||l.name.toLowerCase().indexOf(q)>-1||l.grn.toLowerCase().indexOf(q)>-1||l.sup.toLowerCase().indexOf(q)>-1;});
+    if(!hit)return false;
+  }
+  if(st.selRack&&st.selRack!==r)return false;
+  if(st.selLvl&&+st.selLvl!==+k[3])return false;
+  if(st.selBay&&st.selBay.r===r&&+st.selBay.b!==+k[1])return false;
+  if(st.selBay&&st.selBay.r!==r)return false;
+  return true;
+}
+function assignOK(r,k){
+  var a=st.assign;if(!a)return false;
+  if(RACKS[r].zid!==typeOf(a.code))return false;
+  var s=slot(r,k),sc=state(r,k);
+  if(sc==="blocked"||sc==="hold"||sc==="reserved")return false;
+  return RACKS[r].cap-kgOf(s)>=a.kg;
+}
+function recSlot(){
+  var a=st.assign;if(!a)return null;
+  var best=null;
+  Object.keys(RACKS).forEach(function(r){
+    keysOf().forEach(function(k){
+      if(!assignOK(r,k))return;
+      var s=slot(r,k),score=0;
+      if(+k[3]===1)score+=2;
+      var same=keysOf().some(function(k2){var s2=slot(r,k2);return s2&&s2.lots.some(function(l){return l.code===a.code;});});
+      if(same)score+=3;
+      if(!kgOf(s))score+=1;
+      if(!best||score>best.score)best={r:r,k:k,score:score};
+    });
+  });
+  return best;
+}
+
+//   STRIP  
+function renderStrip(){
+  var kg=0,cap=0,blocked=0,near=0;
+  Object.keys(RACKS).forEach(function(r){
+    cap+=RACKS[r].cap*12;
+    keysOf().forEach(function(k){kg+=kgOf(slot(r,k));var ss=state(r,k);if(ss==="blocked")blocked++;if(ss==="near"||ss==="full")near++;});
+  });
+  var el=document.getElementById('strip');
+  el.innerHTML=
+   '<button class="m" data-a="clear"><div class="mv">6 racks</div><div class="ms">3 zones &middot; 72 slots</div></button>'+
+   '<button class="m" data-a="clear"><div class="mv">'+tn(kg)+' stored</div><div class="ms">of '+tn(cap)+' capacity</div></button>'+
+   '<button class="m" data-a="clear"><div class="mv">'+(100*kg/cap).toFixed(2)+'% used</div><div class="ms">assigned capacity</div></button>'+
+   '<button class="m" data-a="assign"><div class="mv'+(UNASSIGNED.length?' warn':'')+'">'+UNASSIGNED.length+' unassigned</div><div class="ms">'+fmt(UNASSIGNED.reduce(function(a,l){return a+l.kg;},0))+' kg awaiting location</div></button>'+
+   '<button class="m'+(st.sf==="blocked"?' on':'')+'" data-a="blocked"><div class="mv">'+blocked+' blocked slots</div><div class="ms">unavailable</div></button>'+
+   '<button class="m'+(st.sf==="near"?' on':'')+'" data-a="near"><div class="mv'+(near?' warn':'')+'">'+near+' near capacity</div><div class="ms">above 80% full</div></button>';
+  el.querySelectorAll('.m').forEach(function(b){
+    b.onclick=function(){
+      var a=b.dataset.a;
+      if(a==="clear")clearAll();
+      else if(a==="assign"){startAssign();return;}
+      else{st.sf=st.sf===a?"all":a;document.getElementById('sf').value=st.sf;}
+      render();
+    };
+  });
+}
+function clearAll(){
+  st.zf=st.sf=st.ftype=st.fage=st.fqc=st.ffree="all";st.q="";st.selRack=st.selLvl=st.selBay=null;
+  ["zf","sf","ftype","fage","fqc","ffree"].forEach(function(f){document.getElementById(f).value="all";});
+  document.getElementById('q').value="";
+}
+
+//   CELL PAINT  
+function cellStyle(r,k){
+  var ss=state(r,k),info=STL[ss],s=slot(r,k),cap=RACKS[r].cap,kg=kgOf(s);
+  var bg=info[1],bd=info[2],tx=info[3],extra="";
+  if(ss==="hold")bg="repeating-linear-gradient(-45deg,#E6E0D4,#E6E0D4 3px,#FAF6EE 3px,#FAF6EE 6px)";
+  if(st.ovl==="age"&&kg){var a=ageMax(s);bd=ageHue(a);bg=ageHue(a)+"26";tx=ageHue(a);}
+  if(st.ovl==="value"&&kg){var v=valOf(s),alpha=Math.min(.55,.08+v/1200000);bg="rgba(74,111,165,"+alpha.toFixed(2)+")";bd="#4A6FA5";tx="#2F4C74";}
+  if(st.ovl==="material"&&kg){var t=typeOf(s.lots[0].code);bg=({rm:"#E4F1EC",wip:"#FBF0DC",fg:"#E7EEF7"})[t];bd=({rm:"#8FC9BC",wip:"#E9A02F",fg:"#9BB4D4"})[t];tx=({rm:"#1F7A6A",wip:"#B27716",fg:"#4A6FA5"})[t];}
+  if(st.ovl==="quality"&&kg){var w=s.lots.some(function(l){return l.qc==="On hold";})?2:s.lots.some(function(l){return l.qc==="Pending QC";})?1:0;
+    bg=w===2?"#FBEFE4":w===1?"#FBF0DC":"#EAF4F1";bd=w===2?"#E07B39":w===1?"#E9A02F":"#2E9E8B";tx=w===2?"#B95F24":w===1?"#B27716":"#1F7A6A";}
+  if(st.ovl==="free"&&ss!=="blocked"){var free=cap-kg,al=.08+.5*(free/cap);bg="rgba(46,158,139,"+al.toFixed(2)+")";bd=free>=cap*0.8?"#2E9E8B":"#CBD3CE";tx="#1F7A6A";}
+  if(ss==="reserved")extra="border-width:2px";
+  return{bg:bg,bd:bd,tx:tx,extra:extra,ss:ss,kg:kg,cap:cap};
+}
+function cellInner(r,k,cs){
+  var p=Math.round(100*cs.kg/cs.cap),s=slot(r,k);
+  if(st.dens==="compact"){
+    if(cs.ss==="blocked")return'<span class="pc" style="color:'+cs.tx+'">&#10005;</span>';
+    if(cs.ss==="reserved"&&!cs.kg)return'<span class="pc" style="color:'+cs.tx+'">R</span>';
+    if(!cs.kg)return'<span class="pc" style="color:#B6BBB6">&mdash;</span>';
+    if(st.ovl==="age")return'<span class="pc" style="color:'+cs.tx+'">'+ageMax(s)+'d</span>';
+    if(st.ovl==="free")return'<span class="pc" style="color:'+cs.tx+'">'+tn(cs.cap-cs.kg).replace(' T','')+'</span>';
+    return'<span class="pc" style="color:'+cs.tx+'">'+p+'%</span>';
+  }
+  // detailed
+  if(cs.ss==="blocked")return'<span class="code" style="color:'+cs.tx+'">Blocked</span><span class="q" style="color:'+cs.tx+'">maintenance</span>';
+  if(cs.ss==="reserved"&&!cs.kg)return'<span class="code" style="color:'+cs.tx+'">Reserved</span><span class="q" style="color:'+cs.tx+'">inbound</span>';
+  if(!cs.kg)return'<span class="pc" style="color:#9AA09A">Empty</span><span class="q" style="color:#A9AEA9">'+fmt(cs.cap)+' kg</span>';
+  return'<span class="code" style="color:'+cs.tx+'">'+s.lots[0].code+(s.lots.length>1?' +'+(s.lots.length-1):'')+'</span>'+
+    '<span class="pc" style="color:'+cs.tx+'">'+p+'%</span>'+
+    '<span class="q" style="color:'+cs.tx+'">'+tn(cs.kg)+' / '+tn(cs.cap)+'</span>';
+}
+
+//   ZONES  
+function renderBody(){
+  if(st.tab==="register"){renderRegister();return;}
+  var h='';
+  ZONES.forEach(function(z){
+    if(st.zf!=="all"&&st.zf!==z.id)return;
+    var kg=0,cap=0,near=0,blk=0;
+    z.racks.forEach(function(r){cap+=RACKS[r].cap*12;keysOf().forEach(function(k){kg+=kgOf(slot(r,k));var ss=state(r,k);if(ss==="near"||ss==="full")near++;if(ss==="blocked")blk++;});});
+    h+='<section class="zone"><div class="zone-h" data-z="'+z.id+'">'+
+      '<div><div class="zt">'+z.name+'   '+z.aisle+'</div>'+
+      '<div class="zs">'+z.racks.length+' rack'+(z.racks.length===1?'':'s')+'   '+z.racks.length*12+' slots   '+tn(kg)+' of '+tn(cap)+
+      (near?'<span class="alert">'+near+' near capacity</span>':'')+(blk?'<span class="alert">'+blk+' blocked</span>':'')+'</div></div>'+
+      '<div class="zr"><b>'+(100*kg/cap).toFixed(1)+'%</b> occupied<br><span style="font-size:.66rem">'+tn(cap-kg)+' available</span></div></div>';
+    h+='<div class="rackrow mode-'+st.dens+'">';
+    z.racks.forEach(function(r){
+      var rkg=0;keysOf().forEach(function(k){rkg+=kgOf(slot(r,k));});
+      var cw=st.dens==="compact"?34:74;
+      h+='<div class="rackblk">'+
+        '<button class="rname'+(st.selRack===r?' on':'')+'" data-rack="'+r+'" style="width:'+((st.dens==="compact"?22:26)+4+(cw+3)*4)+'px">'+r+
+        '<span class="rp">'+Math.round(100*rkg/(RACKS[r].cap*12))+'%   '+tn(rkg)+'</span></button>'+
+        '<div class="rgrid" style="grid-template-columns:'+(st.dens==="compact"?22:26)+'px repeat(4,'+cw+'px)">';
+      h+='<span></span>';
+      for(var b=1;b<=4;b++)h+='<button class="bay'+(st.selBay&&st.selBay.r===r&&st.selBay.b===b?' on':'')+'" data-bay="'+r+'|'+b+'">B'+b+'</button>';
+      for(var l=3;l>=1;l--){
+        h+='<button class="lvl'+(st.selLvl===l?' on':'')+'" data-lvl="'+l+'">L'+l+'</button>';
+        for(var b2=1;b2<=4;b2++){
+          var k="B"+b2+"L"+l,cs=cellStyle(r,k);
+          var dim=(st.assign?!assignOK(r,k):!match(r,k))?' dim':'';
+          var rec=st.assign&&st.recK&&st.recK.r===r&&st.recK.k===k?' rec':'';
+          var sel=(st.sel&&st.sel.r===r&&st.sel.k===k)?' sel':'';
+          var pulse=(st.pulse&&st.pulse.r===r&&st.pulse.k===k)?' pulse':'';
+          h+='<button class="cell'+dim+rec+sel+pulse+'" data-c="'+r+'|'+k+'" style="background:'+cs.bg+';border-color:'+cs.bd+';'+cs.extra+'">'+cellInner(r,k,cs)+'</button>';
+        }
+      }
+      h+='</div></div>';
+    });
+    h+='</div></section>';
+  });
+  document.getElementById('body').innerHTML=h;
+  wire();
+}
+function renderRegister(){
+  var h='<section class="zone"><div class="rackrow" style="display:block;overflow-x:auto"><table style="width:100%;border-collapse:collapse">'+
+   '<thead><tr>'+["Slot","Zone   aisle","Material","Lot","Qty","Capacity","Age","Value","Quality","Status"].map(function(x,i){
+     return '<th style="font-size:.58rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8A919C;text-align:'+(i>=4&&i<=7?'right':'left')+';padding:8px 12px 7px 0;border-bottom:1px solid #E4E4E1;white-space:nowrap">'+x+'</th>';}).join('')+'</tr></thead><tbody>';
+  var any=false;
+  Object.keys(RACKS).forEach(function(r){
+    keysOf().forEach(function(k){
+      if(!match(r,k))return;
+      var s=slot(r,k),ss=state(r,k),cap=RACKS[r].cap,kg=kgOf(s);
+      if(!s||!s.lots.length){
+        any=true;
+        h+='<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem"><b>'+code(r,k)+'</b></td>'+
+          '<td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem">'+({rm:"Raw material",wip:"WIP",fg:"Finished goods"})[RACKS[r].zid]+' &middot; '+RACKS[r].aisle+'</td>'+
+          '<td colspan="6" style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem;color:#8A919C">'+(s&&s.note?s.note:'Empty   '+fmt(cap)+' kg capacity')+'</td>'+
+          '<td style="padding:8px 0;border-bottom:1px solid #EDEDEB"><span class="stchip" style="margin:0;background:#F2F2EF;color:'+STL[ss][3]+'">'+STL[ss][0]+'</span></td></tr>';
+        return;
+      }
+      s.lots.forEach(function(l){
+        any=true;
+        h+='<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem"><b>'+code(r,k)+'</b></td>'+
+          '<td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem">'+({rm:"Raw material",wip:"WIP",fg:"Finished goods"})[RACKS[r].zid]+' &middot; '+RACKS[r].aisle+'</td>'+
+          '<td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem"><b>'+l.code+'</b><div style="font-size:.64rem;color:#8A919C">'+l.name+'</div></td>'+
+          '<td style="padding:8px 12px 8px 0;border-bottom:1px solid #EDEDEB;font-size:.74rem">'+l.lot+'<div style="font-size:.64rem;color:#8A919C">'+l.grn+'</div></td>'+
+          '<td style="padding:8px 0 8px 12px;border-bottom:1px solid #EDEDEB;font-size:.74rem;text-align:right">'+fmt(l.kg)+' kg</td>'+
+          '<td style="padding:8px 0 8px 12px;border-bottom:1px solid #EDEDEB;font-size:.74rem;text-align:right">'+fmt(cap)+' kg</td>'+
+          '<td style="padding:8px 0 8px 12px;border-bottom:1px solid #EDEDEB;font-size:.74rem;text-align:right;color:'+(l.age>180?"#C33D3A":l.age>90?"#B95F24":"inherit")+';font-weight:'+(l.age>90?600:500)+'">'+l.age+' d</td>'+
+          '<td style="padding:8px 0 8px 12px;border-bottom:1px solid #EDEDEB;font-size:.74rem;text-align:right;font-weight:600">'+inr(l.kg*l.rate)+'</td>'+
+          '<td style="padding:8px 12px 8px 12px;border-bottom:1px solid #EDEDEB;font-size:.74rem">'+l.qc+'</td>'+
+          '<td style="padding:8px 0;border-bottom:1px solid #EDEDEB"><button class="btn" style="padding:3px 9px;font-size:.66rem" data-loc="'+r+'|'+k+'">Locate</button></td></tr>';
+      });
+    });
+  });
+  if(!any)h+='<tr><td colspan="10" style="padding:24px;text-align:center;color:#8A919C;font-size:.76rem">No slots match the current filters.</td></tr>';
+  document.getElementById('body').innerHTML=h+'</tbody></table></div></section>';
+  document.querySelectorAll('[data-loc]').forEach(function(b){
+    b.onclick=function(){var p=b.dataset.loc.split("|");st.tab="overview";syncTabs();locate(p[0],p[1]);};
+  });
+}
+function syncTabs(){document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tab);});}
+
+//   WIRING  
+var tip=document.getElementById('tip');
+function wire(){
+  document.querySelectorAll('.cell').forEach(function(c){
+    var p=c.dataset.c.split("|"),r=p[0],k=p[1];
+    c.onclick=function(){
+      if(st.assign){if(assignOK(r,k))confirmAssign(r,k);return;}
+      st.sel={r:r,k:k};render();openDrawer(r,k);
+    };
+    c.onmouseenter=function(e){showTip(e,r,k);};
+    c.onmousemove=function(e){posTip(e);};
+    c.onmouseleave=function(){tip.classList.remove('show');};
+  });
+  document.querySelectorAll('[data-rack]').forEach(function(b){
+    b.onclick=function(){var r=b.dataset.rack;st.selRack=st.selRack===r?null:r;st.selLvl=null;st.selBay=null;render();if(st.selRack)openRackPanel(r);};
+  });
+  document.querySelectorAll('[data-lvl]').forEach(function(b){
+    b.onclick=function(){var l=+b.dataset.lvl;st.selLvl=st.selLvl===l?null:l;st.selRack=null;st.selBay=null;render();if(st.selLvl)openLevelPanel(l);};
+  });
+  document.querySelectorAll('[data-bay]').forEach(function(b){
+    b.onclick=function(){var p=b.dataset.bay.split("|"),cur=st.selBay;
+      st.selBay=(cur&&cur.r===p[0]&&cur.b===+p[1])?null:{r:p[0],b:+p[1]};st.selRack=null;st.selLvl=null;render();};
+  });
+  document.querySelectorAll('.zone-h').forEach(function(z){
+    z.onclick=function(e){if(e.target.closest('[data-rack]'))return;st.zf=st.zf===z.dataset.z?"all":z.dataset.z;document.getElementById('zf').value=st.zf;render();};
+  });
+}
+function showTip(e,r,k){
+  var s=slot(r,k),ss=state(r,k),cap=RACKS[r].cap,kg=kgOf(s);
+  var h='<span class="h">'+r+'   Bay '+k[1]+'   L'+k[3]+'</span>';
+  if(ss==="blocked"||ss==="hold"||(ss==="reserved"&&!kg)){h+='<span class="m">'+(s.note||STL[ss][0])+'</span>';}
+  else if(!kg){h+='<span class="m">Empty   '+fmt(cap)+' kg capacity</span>';}
+  else{
+    s.lots.forEach(function(l){
+      h+='<b>'+l.code+'</b> '+l.name+'<br><span class="m">Lot '+l.lot+'   '+fmt(l.kg)+' kg   '+l.age+' d   '+inr(l.kg*l.rate)+'</span><br>';
+    });
+    h+='<span class="m">'+fmt(kg)+' / '+fmt(cap)+' kg   '+Math.round(100*kg/cap)+'% occupied</span>';
+  }
+  tip.innerHTML=h;tip.classList.add('show');posTip(e);
+}
+function posTip(e){
+  var x=e.clientX+14,y=e.clientY+14;
+  if(x+240>window.innerWidth)x=e.clientX-244;
+  if(y+130>window.innerHeight)y=e.clientY-130;
+  tip.style.left=x+"px";tip.style.top=y+"px";
+}
+
+//   DRAWER  
+var scrim=document.getElementById('scrim'),drawer=document.getElementById('drawer');
+function closeDrawer(){scrim.classList.remove('open');drawer.classList.remove('open');}
+scrim.onclick=closeDrawer;
+document.addEventListener('keydown',function(e){if(e.key==="Escape"){closeDrawer();if(st.assign){st.assign=null;render();}}});
+function openDrawer(r,k){
+  var s=slot(r,k),ss=state(r,k),cap=RACKS[r].cap,kg=kgOf(s),info=STL[ss];
+  var h='<div class="dr-h"><div><div class="t">'+r+'   Bay '+k[1]+'   Level '+k[3]+'</div>'+
+   '<div class="s">'+({rm:"Raw material",wip:"WIP",fg:"Finished goods"})[RACKS[r].zid]+' &middot; Aisle '+RACKS[r].aisle+' &middot; '+code(r,k)+'</div>'+
+   '<span class="stchip" style="background:'+(ss==="reserved"?"#ECF1F7":info[1])+';color:'+info[3]+'">'+info[0]+'</span></div>'+
+   '<button class="x" id="drx">&times;</button></div><div class="dr-b">';
+  h+='<div class="kv"><span class="k">Slot capacity</span><span class="v">'+fmt(cap)+' kg</span></div>'+
+     '<div class="kv"><span class="k">Occupied</span><span class="v">'+fmt(kg)+' kg</span></div>'+
+     '<div class="kv"><span class="k">Available</span><span class="v ok">'+fmt(cap-kg)+' kg</span></div>';
+  if(kg)h+='<div class="pbar"><i style="width:'+Math.round(100*kg/cap)+'%;background:'+info[2]+'"></i></div>';
+  if(s&&s.note)h+='<div class="sect"><div class="mini">'+s.note+'</div></div>';
+  if(s&&s.lots.length){
+    h+='<div class="sect"><div class="sh">Inventory   '+s.lots.length+' lot'+(s.lots.length===1?'':'s')+'</div>';
+    s.lots.forEach(function(l){
+      h+='<div style="padding:7px 0;border-top:1px dotted var(--hair)">'+
+        '<div style="font-size:.79rem;font-weight:600">'+l.code+' <span style="font-weight:400;color:var(--ink-2)">'+l.name+'</span></div>'+
+        '<div class="mini">Lot '+l.lot+'   '+l.sup+'<br>'+fmt(l.kg)+' kg   '+inr(l.kg*l.rate)+'   '+l.age+' days   QC '+l.qc+(l.grn!==" "?'   '+l.grn:'')+'</div></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="dbtns">'+
+    (kg?'<button class="btn btn-dark" data-a="move">Move inventory</button>':'')+
+    (ss!=="blocked"&&cap-kg>0&&UNASSIGNED.length?'<button class="btn" data-a="assign">Assign inventory here</button>':'')+
+    (ss==="empty"?'<button class="btn" data-a="reserve">Reserve slot</button>':'')+
+    (ss!=="blocked"?'<button class="btn" data-a="block">Block slot</button>':'<button class="btn" data-a="unblock">Unblock slot</button>')+
+    '<button class="btn" data-a="hist">View lot history</button>'+
+    '<button class="btn" data-a="reg">Open inventory register</button></div></div>';
+  drawer.innerHTML=h;scrim.classList.add('open');drawer.classList.add('open');
+  document.getElementById('drx').onclick=closeDrawer;
+  drawer.querySelectorAll('[data-a]').forEach(function(b){
+    b.onclick=function(){
+      var a=b.dataset.a;
+      if(a==="assign"){closeDrawer();startAssign();st.pulse=null;render();}
+      else if(a==="block"){S[r][k]=S[r][k]||{lots:[]};S[r][k].st="blocked";S[r][k].note="Blocked manually &middot; warehouse manager";closeDrawer();render();stamp();toast(code(r,k)+" blocked");}
+      else if(a==="unblock"){S[r][k].st=null;S[r][k].note=null;closeDrawer();render();stamp();toast(code(r,k)+" unblocked");}
+      else if(a==="reserve"){S[r][k]=S[r][k]||{lots:[]};S[r][k].st="reserved";S[r][k].note="Reserved manually";closeDrawer();render();stamp();toast(code(r,k)+" reserved");}
+      else if(a==="move"){toast("Move flow   select a destination cell");}
+      else toast("Would open "+(a==="hist"?"lot history":"inventory register")+" for "+code(r,k));
+    };
+  });
+}
+function openRackPanel(r){
+  var kg=0,val=0,full=0,avail=0,blk=0,oldest=0,mats={};
+  keysOf().forEach(function(k){
+    var s=slot(r,k),ss=state(r,k);
+    kg+=kgOf(s);val+=valOf(s);
+    if(ss==="full")full++;if(ss==="empty")avail++;if(ss==="blocked")blk++;
+    if(s)s.lots.forEach(function(l){oldest=Math.max(oldest,l.age);mats[l.code]=(mats[l.code]||0)+l.kg;});
+  });
+  var cap=RACKS[r].cap*12;
+  var h='<div class="dr-h"><div><div class="t">'+r+'</div><div class="s">'+({rm:"Raw material",wip:"WIP",fg:"Finished goods"})[RACKS[r].zid]+' &times; Aisle '+RACKS[r].aisle+' &times; 12 slots</div></div><button class="x" id="drx">&times;</button></div><div class="dr-b">'+
+   '<div class="kv"><span class="k">Total capacity</span><span class="v">'+fmt(cap)+' kg</span></div>'+
+   '<div class="kv"><span class="k">Stored</span><span class="v">'+fmt(kg)+' kg</span></div>'+
+   '<div class="kv"><span class="k">Utilization</span><span class="v">'+(100*kg/cap).toFixed(1)+'%</span></div>'+
+   '<div class="pbar"><i style="width:'+(100*kg/cap)+'%;background:#2E9E8B"></i></div>'+
+   '<div class="sect"><div class="kv"><span class="k">Full slots</span><span class="v">'+full+'</span></div>'+
+   '<div class="kv"><span class="k">Empty slots</span><span class="v">'+avail+'</span></div>'+
+   '<div class="kv"><span class="k">Blocked slots</span><span class="v'+(blk?' warn':'')+'">'+blk+'</span></div>'+
+   '<div class="kv"><span class="k">Oldest lot</span><span class="v'+(oldest>180?' bad':'')+'">'+(oldest||' ')+(oldest?' days':'')+'</span></div>'+
+   '<div class="kv"><span class="k">Inventory value</span><span class="v">'+inr(val)+'</span></div></div>'+
+   '<div class="sect"><div class="sh">Materials stored</div>'+
+   (Object.keys(mats).length?Object.keys(mats).map(function(m){return '<div class="kv"><span class="k">'+m+'</span><span class="v">'+fmt(mats[m])+' kg</span></div>';}).join(''):'<div class="mini">No inventory in this rack.</div>')+
+   '</div></div>';
+  drawer.innerHTML=h;scrim.classList.add('open');drawer.classList.add('open');
+  document.getElementById('drx').onclick=function(){closeDrawer();};
+}
+function openLevelPanel(l){
+  var rows=[],kg=0,val=0;
+  Object.keys(RACKS).forEach(function(r){
+    for(var b=1;b<=4;b++){
+      var k="B"+b+"L"+l,s=slot(r,k);
+      if(s&&s.lots.length){s.lots.forEach(function(x){rows.push({r:r,k:k,l:x});kg+=x.kg;val+=x.kg*x.rate;});}
+    }
+  });
+  var heavy=rows.filter(function(x){return x.l.kg>=4000;});
+  var h='<div class="dr-h"><div><div class="t">Level '+l+' &times; all racks</div><div class="s">'+rows.length+' lot'+(rows.length===1?'':'s')+' &times; '+fmt(kg)+' kg &times; '+inr(val)+'</div></div><button class="x" id="drx">&times;</button></div><div class="dr-b">';
+  if(l>1&&heavy.length)h+='<div style="font-size:.73rem;background:var(--orange-wash);color:#B95F24;border-radius:9px;padding:9px 12px;line-height:1.5">'+heavy.length+' heavy lot'+(heavy.length===1?'':'s')+' (&ge;4 T) stored at level '+l+'. Check load rating and consider relocating to level 1.</div>';
+  h+=rows.length?rows.map(function(x){
+    return '<div style="padding:8px 0;border-top:1px dotted var(--hair)"><div style="font-size:.78rem;font-weight:600">'+x.l.code+' <span style="font-weight:400;color:var(--ink-2)">'+code(x.r,x.k)+'</span></div>'+
+      '<div class="mini">'+fmt(x.l.kg)+' kg   '+x.l.age+' days   '+inr(x.l.kg*x.l.rate)+'</div></div>';
+  }).join(''):'<div class="mini" style="padding-top:10px">Nothing stored at this level.</div>';
+  h+='</div>';
+  drawer.innerHTML=h;scrim.classList.add('open');drawer.classList.add('open');
+  document.getElementById('drx').onclick=function(){closeDrawer();};
+}
+
+//   ASSIGN  
+function startAssign(){
+  if(!UNASSIGNED.length){toast("No lots awaiting location");return;}
+  st.assign=UNASSIGNED[0];st.recK=null;
+  st.recK=recSlot();
+  render();
+  var bar=document.getElementById('assignbarWrap');
+  var rec=st.recK;
+  bar.innerHTML='<div class="assignbar">Assigning <b>'+st.assign.code+'   '+st.assign.name+'</b>   '+fmt(st.assign.kg)+' kg'+
+   (rec?'<span style="opacity:.8">Suggested: <b>'+rec.r+'   Bay '+rec.k[1]+'   L'+rec.k[3]+'</b>   '+fmt(RACKS[rec.r].cap-kgOf(slot(rec.r,rec.k)))+' kg free, '+Math.round(100*(kgOf(slot(rec.r,rec.k))+st.assign.kg)/RACKS[rec.r].cap)+'% after assignment</span>':'<span style="opacity:.8">No compatible slot available</span>')+
+   '<button class="x" id="abx">Cancel</button></div>';
+  document.getElementById('abx').onclick=function(){st.assign=null;st.recK=null;bar.innerHTML="";render();};
+}
+function confirmAssign(r,k){
+  var a=st.assign;
+  if(!S[r][k])S[r][k]={lots:[],st:null};
+  S[r][k].lots.push(a);
+  if(S[r][k].st==="reserved"){S[r][k].st=null;S[r][k].note=null;}
+  UNASSIGNED=UNASSIGNED.filter(function(l){return l!==a;});
+  AUDIT.unshift("Assigned "+a.code+" "+fmt(a.kg)+" kg   "+code(r,k));
+  st.assign=null;st.recK=null;st.pulse={r:r,k:k};st.sel={r:r,k:k};
+  document.getElementById('assignbarWrap').innerHTML="";
+  render();stamp();
+  toast("Assigned "+a.code+"   "+fmt(a.kg)+" kg   "+code(r,k)+"   audit logged");
+  setTimeout(function(){st.pulse=null;render();},2900);
+}
+
+//   SEARCH  
+function searchIdx(q){
+  var res=[];
+  Object.keys(RACKS).forEach(function(r){
+    if(r.toLowerCase().indexOf(q)>-1)res.push({t:r,s:"Rack   "+RACKS[r].aisle,r:r});
+    keysOf().forEach(function(k){
+      var s=slot(r,k);
+      if(code(r,k).toLowerCase().indexOf(q)>-1)res.push({t:code(r,k),s:"Slot",r:r,k:k});
+      if(s)s.lots.forEach(function(l){
+        if([l.code,l.lot,l.name,l.grn,l.sup].join(" ").toLowerCase().indexOf(q)>-1)
+          res.push({t:l.code+"   "+fmt(l.kg)+" kg",s:l.lot+"   "+l.sup+"   "+code(r,k),r:r,k:k});
+      });
+    });
+  });
+  UNASSIGNED.forEach(function(l){
+    if([l.code,l.lot,l.name,l.grn].join(" ").toLowerCase().indexOf(q)>-1)res.push({t:l.code+"   "+fmt(l.kg)+" kg",s:l.lot+"   unassigned staging",staging:true});
+  });
+  return res.slice(0,8);
+}
+function locate(r,k){
+  st.q="";document.getElementById('q').value="";
+  st.selRack=null;st.selLvl=null;st.selBay=null;
+  st.sel={r:r,k:k};st.pulse={r:r,k:k};
+  render();
+  var c=document.querySelector('.cell[data-c="'+r+'|'+k+'"]');
+  if(c)c.scrollIntoView({block:"center",behavior:"smooth"});
+  openDrawer(r,k);
+  setTimeout(function(){st.pulse=null;render();},3000);
+}
+var qEl=document.getElementById('q'),resEl=document.getElementById('results');
+qEl.addEventListener('input',function(){
+  var q=qEl.value.trim().toLowerCase();
+  if(q.length>=2){
+    var res=searchIdx(q);
+    resEl.innerHTML=res.length?res.map(function(x,i){return '<button data-i="'+i+'"><div class="rt">'+x.t+'</div><div class="rs">'+x.s+'</div></button>';}).join('')
+      :'<div style="padding:9px;font-size:.73rem;color:var(--ink-3)">No matches.</div>';
+    resEl.classList.add('open');
+    resEl.querySelectorAll('button').forEach(function(b){
+      b.onclick=function(){
+        var x=searchIdx(q)[+b.dataset.i];resEl.classList.remove('open');
+        if(x.staging){startAssign();return;}
+        if(x.k)locate(x.r,x.k);
+        else{st.selRack=x.r;st.q="";qEl.value="";render();openRackPanel(x.r);}
+      };
+    });
+  }else resEl.classList.remove('open');
+  st.q=q.length>=2?q:"";
+  render();
+});
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))resEl.classList.remove('open');});
+
+//   CONTROLS  
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){st.tab=b.dataset.t;syncTabs();render();};});
+document.querySelectorAll('#dens button').forEach(function(b){
+  b.onclick=function(){st.dens=b.dataset.d;document.querySelectorAll('#dens button').forEach(function(o){o.classList.toggle('on',o===b);});render();};
+});
+document.getElementById('ovl').onchange=function(e){st.ovl=e.target.value;render();};
+["zf","sf","ftype","fage","fqc","ffree"].forEach(function(id){
+  document.getElementById(id).onchange=function(e){st[id]=e.target.value;render();};
+});
+document.getElementById('fbtn').onclick=function(e){e.stopPropagation();document.getElementById('fmenu').classList.toggle('open');};
+document.addEventListener('click',function(e){if(!e.target.closest('.fpop'))document.getElementById('fmenu').classList.remove('open');});
+document.getElementById('clearf').onclick=function(){clearAll();render();};
+document.getElementById('assignBtn').onclick=startAssign;
+document.getElementById('refresh').onclick=function(){render();stamp();toast("Slot occupancy re-read from inventory register");};
+function renderFCount(){
+  var n=0;["ftype","fage","fqc","ffree"].forEach(function(f){if(st[f]!=="all")n++;});
+  var el=document.getElementById('fcount');el.style.display=n?"inline":"none";el.textContent=n;
+}
+function render(){renderStrip();renderFCount();renderBody();}
+render();
+</script></body></html>
+
+
+
+
+

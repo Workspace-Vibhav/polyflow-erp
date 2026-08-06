@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyFlow &middot; Add Sales Commitment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EFEFEC; --panel:#F6F6F4; --card:#FFFFFF;
+  --ink:#212429; --ink-2:#666D78; --ink-3:#A3A9B3;
+  --hair:#EDEDEB; --rest:#E2E3E0; --slate:#2E3238;
+  --teal:#2E9E8B; --teal-wash:#EAF4F1;
+  --amber:#E9A02F; --amber-wash:#FBF0DC;
+  --coral:#EE6461; --coral-wash:#FBEAE9;
+  --shadow-card:0 1px 2px rgba(24,28,34,.04),0 8px 24px rgba(24,28,34,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+.wrap{max-width:1120px;margin:0 auto;padding:14px}
+.panel{background:var(--panel);border-radius:26px;padding:26px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow-card);padding:24px 26px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hair);border-radius:999px;padding:7px 15px;font-size:.87rem;font-weight:600}
+.pill i{width:15px;height:15px;border-radius:50%;border:1px solid var(--ink-3);color:var(--ink-3);display:grid;place-items:center;font-size:.56rem;font-weight:600;font-style:normal;line-height:1}
+.card-sub{font-size:.76rem;color:var(--ink-2);margin-top:12px}
+.remain{font-size:.76rem;color:var(--ink-2);text-align:right}
+.remain b{font-weight:600;color:var(--ink)}
+.remain .bar{width:150px;height:5px;border-radius:3px;background:var(--rest);margin-top:7px;overflow:hidden}
+.remain .bar i{display:block;height:100%;width:23%;background:var(--teal);border-radius:3px}
+
+form{display:grid;grid-template-columns:repeat(12,1fr);gap:16px 14px}
+.f{display:flex;flex-direction:column;gap:7px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+label{font-size:.64rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:baseline;justify-content:space-between}
+label .opt{font-size:.62rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.in{border:1px solid var(--rest);border-radius:12px;background:#fff;padding:10px 13px;font-size:.88rem;font-weight:500;width:100%;outline:none}
+.in::placeholder{color:var(--ink-3);font-weight:400}
+.in:hover{border-color:var(--ink-3)}
+.in:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-wash)}
+select.in{appearance:none;cursor:pointer;padding-right:34px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23A3A9B3' stroke-width='1.5'/></svg>");
+  background-repeat:no-repeat;background-position:right 13px center}
+.suffix{position:relative}
+.suffix .in{padding-right:40px}
+.suffix .sx{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:.76rem;color:var(--ink-3);pointer-events:none}
+.hint{font-size:.7rem;color:var(--ink-3);line-height:1.4}
+.hint b{color:var(--ink-2);font-weight:600}
+
+/* error state */
+.f.err .in{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-wash)}
+.f.err label{color:#C33D3A}
+.f.err .hint{color:#C33D3A}
+
+.actions{grid-column:span 12;display:flex;align-items:center;gap:14px;padding-top:6px}
+.btn{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.84rem;font-weight:600;padding:10px 20px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink-3)}
+.btn-dark{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn-dark:hover{background:#1B1E22}
+.actions .note{font-size:.73rem;color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+@media (max-width:880px){
+  .c3,.c4,.c6{grid-column:span 12}
+  .remain{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="panel">
+  <div class="card">
+
+    <div class="card-head">
+      <div>
+        <span class="pill">Add Sales Commitment <i>i</i></span>
+        <div class="card-sub">Each line rolls into both pivot views and downstream MRP.</div>
+      </div>
+      <div class="remain">
+        <span>G1 committed <b>8.2 of 35 T</b>   26.8 T open</span>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>
+
+    <form>
+      <div class="f c3">
+        <label for="sp">Salesperson</label>
+        <select class="in" id="sp">
+          <option value="" selected disabled>Select</option>
+          <option>Ramesh Kumar</option>
+          <option>Suresh Patel</option>
+          <option>Amit Sharma</option>
+          <option>Priya Singh</option>
+        </select>
+      </div>
+
+      <div class="f c3">
+        <label for="gr">Grade</label>
+        <select class="in" id="gr">
+          <option selected>G1 &middot; General Purpose Injection</option>
+          <option>G2   Film Grade</option>
+          <option>G3   Fiber / Textile</option>
+          <option>G4   Blow Molding</option>
+          <option>G5   Talc Filled Automotive</option>
+          <option>G6   UV Stabilized</option>
+          <option>G7   Random Copolymer</option>
+        </select>
+      </div>
+
+      <div class="f c3 err">
+        <label for="qt">Quantity</label>
+        <div class="suffix">
+          <input class="in" id="qt" inputmode="decimal" value="32" aria-invalid="true" aria-describedby="qt-hint">
+          <span class="sx">T</span>
+        </div>
+        <span class="hint" id="qt-hint">Exceeds the 26.8 T still open on G1 this month.</span>
+      </div>
+
+      <div class="f c3">
+        <label for="dd">Delivery date</label>
+        <input class="in" id="dd" type="date" value="2026-08-21">
+        <span class="hint">Working day &middot; <b>W4</b> of the plan month</span>
+      </div>
+
+      <div class="f c3">
+        <label for="rg">Region</label>
+        <select class="in" id="rg">
+          <option value="" selected disabled>Select</option>
+          <option>North</option><option>West</option><option>South</option><option>East</option><option>Export</option>
+        </select>
+      </div>
+
+      <div class="f c4">
+        <label for="cu">Customer</label>
+        <input class="in" id="cu" placeholder="Start typing to search accounts&hellip;">
+      </div>
+
+      <div class="f c5" style="grid-column:span 5">
+        <label for="nt">Notes <span class="opt">Optional</span></label>
+        <input class="in" id="nt" placeholder="PO reference, packing, payment terms&hellip;">
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-dark">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 2v9M2 6.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Add commitment
+        </button>
+        <button type="button" class="btn">Add &amp; next</button>
+        <span class="note">Saves to the open August draft &middot; appears in MRP after the next run</span>
+      </div>
+    </form>
+
+  </div>
+</section>
+</div>
+</body>
+</html>
+

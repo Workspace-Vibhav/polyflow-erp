@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolyFlow   Production Machines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#EFEFEC; --panel:#F6F6F4; --card:#FFFFFF;
+  --ink:#212429; --ink-2:#666D78; --ink-3:#A3A9B3;
+  --hair:#EDEDEB; --rest:#E2E3E0; --slate:#2E3238;
+  --teal:#2E9E8B; --teal-wash:#EAF4F1;
+  --amber:#E9A02F; --amber-wash:#FBF0DC;
+  --orange:#E07B39; --orange-wash:#FBEFE4;
+  --coral:#EE6461; --coral-wash:#FBEAE9;
+  --blue:#4A6FA5; --blue-wash:#ECF1F7;
+  --shadow-card:0 1px 2px rgba(24,28,34,.04),0 8px 24px rgba(24,28,34,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{background:var(--page);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1300px;margin:0 auto;padding:14px}
+.panel{background:var(--panel);border-radius:26px;padding:22px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 4px 16px}
+.hd h1{font-size:1.35rem;font-weight:600;letter-spacing:-.02em}
+.hd .sub{font-size:.75rem;color:var(--ink-2);margin-top:3px}
+.btn{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.78rem;font-weight:600;padding:8px 15px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn-dark{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn-dark:hover{background:#1B1E22}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.cols{display:grid;grid-template-columns:218px 1fr 240px;gap:12px;align-items:start}
+.pane{background:#fff;border-radius:18px;box-shadow:var(--shadow-card);overflow:hidden}
+.pane-h{padding:13px 15px 8px;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;align-items:center}
+
+/* rail */
+.filters{display:flex;gap:4px;padding:0 10px 10px;flex-wrap:wrap}
+.filters button{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.64rem;font-weight:600;padding:4px 10px;color:var(--ink-3);cursor:pointer}
+.filters button.on{background:var(--slate);color:#fff;border-color:var(--slate)}
+.filters button:not(.on):hover{color:var(--ink-2);border-color:var(--ink-3)}
+.mrow{display:grid;grid-template-columns:44px 40px 1fr;gap:6px;align-items:center;width:100%;border:none;background:none;padding:9px 14px;cursor:pointer;text-align:left;border-left:3px solid transparent}
+.mrow:hover{background:var(--panel)}
+.mrow.on{background:var(--panel);border-left-color:var(--ink)}
+.mrow .mid{font-size:.78rem;font-weight:600}
+.mrow .att{font-size:.75rem;font-weight:600;text-align:right}
+.mrow .att.mut{color:var(--ink-3);font-weight:400}
+.mrow .mst{font-size:.62rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;justify-self:start}
+.mrow .mst::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.mst.sub{color:#1F7A6A}
+.mst.await{color:#B27716}
+.mst.rev{color:#C33D3A}
+.mst.nop{color:#A3A9B3}
+.rail-empty{padding:18px 14px;font-size:.72rem;color:var(--ink-3);text-align:center}
+
+/* workspace */
+.ws-h{padding:16px 20px 12px;border-bottom:1px solid var(--hair)}
+.ws-h .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ws-h .mid2{font-size:1.05rem;font-weight:600}
+.ws-h .loc{font-size:.73rem;color:var(--ink-3)}
+.stchip{display:inline-flex;align-items:center;gap:6px;font-size:.63rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px 3px 8px;border-radius:999px;margin-left:auto}
+.stchip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.stchip.sub{background:var(--teal-wash);color:#1F7A6A}
+.stchip.await{background:var(--amber-wash);color:#B27716}
+.stchip.rev{background:var(--coral-wash);color:#C33D3A}
+.stchip.nop{background:#F1F1EF;color:#7B828B}
+.ws-h .latest{font-size:.72rem;color:var(--ink-2);margin-top:7px}
+.ws-b{padding:14px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sec{border:1px solid var(--hair);border-radius:14px;padding:14px 16px}
+.sec.wide{grid-column:1/-1}
+.sec .sh{font-size:.62rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.8rem}
+.kv .k{color:var(--ink-3)}
+.kv .v{font-weight:600}
+.kv .v.warn{color:#B95F24}
+.kv .v.bad{color:#C33D3A}
+.kv .v.mut{color:var(--ink-3);font-weight:400}
+
+/* plan vs actual bars */
+.pv{display:grid;grid-template-columns:52px 1fr 84px;gap:8px 10px;align-items:center;font-size:.73rem}
+.pv .l{color:var(--ink-3);font-weight:600}
+.pv .b{height:11px;border-radius:999px;background:#F0F0EE;overflow:hidden}
+.pv .b i{display:block;height:100%;border-radius:999px}
+.pv .n{font-weight:600;text-align:right}
+
+/* entries */
+.ent{padding:10px 0;border-top:1px solid var(--hair)}
+.ent:first-of-type{border-top:none;padding-top:2px}
+.ent .et{font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.src{font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px;background:#F4F4F2;color:var(--ink-2)}
+.ent .es{font-size:.72rem;color:var(--ink-2);margin-top:3px}
+.ent .esup{font-size:.68rem;color:var(--ink-3);margin-top:2px}
+.ent .ea{margin-top:7px}
+.ent .ea button{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.68rem;font-weight:600;padding:4px 12px;cursor:pointer}
+.ent .ea button:hover{border-color:var(--ink-3)}
+.ent.awaiting .et{color:var(--ink-3)}
+
+/* history */
+.hist{display:flex;align-items:flex-end;gap:8px;height:96px;padding-top:4px}
+.hcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.hbar{width:100%;max-width:38px;border-radius:6px 6px 3px 3px;min-height:4px;background:var(--teal)}
+.hbar.miss{background:none;border:1.5px dashed var(--rest);min-height:14px}
+.hval{font-size:.66rem;font-weight:600}
+.hval.mut{color:var(--ink-3);font-weight:400}
+.hday{font-size:.62rem;color:var(--ink-3)}
+.htoggle{display:flex;gap:10px;font-size:.68rem;font-weight:600;color:var(--ink-3)}
+.htoggle button{border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:2px 0;border-bottom:1.5px solid transparent}
+.htoggle button.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* action rail */
+.act{padding:12px 15px;border-top:1px solid var(--hair)}
+.act:first-of-type{border-top:none}
+.act .at{font-size:.78rem;font-weight:600}
+.act .as{font-size:.71rem;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.act .aa{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.act .aa button{border:1px solid var(--hair);background:#fff;border-radius:999px;font-size:.68rem;font-weight:600;padding:4px 12px;cursor:pointer}
+.act .aa button:hover{border-color:var(--ink-3)}
+.act.sev-hi{border-left:3px solid var(--coral)}
+.act.sev-md{border-left:3px solid var(--amber)}
+.act-ok{padding:18px 15px;font-size:.73rem;color:var(--ink-3);text-align:center;line-height:1.5}
+.quick{padding:12px 15px;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:7px}
+.quick .btn{width:100%;text-align:center}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(21,24,29,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:-420px;width:400px;max-width:94vw;height:100vh;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.14);transition:right .25s;z-index:50;overflow-y:auto}
+.drawer.open{right:0}
+.dr-h{padding:20px 22px 14px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between}
+.dr-h .t{font-size:1rem;font-weight:600}
+.dr-h .s{font-size:.73rem;color:var(--ink-2);margin-top:3px}
+.dr-h .x{border:none;background:var(--panel);border-radius:999px;width:28px;height:28px;cursor:pointer;color:var(--ink-2)}
+.dr-b{padding:14px 22px 26px}
+.pref{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;background:var(--panel);border-radius:12px;padding:12px 14px;font-size:.75rem}
+.pref .k{color:var(--ink-3)}
+.pref .v{font-weight:600;text-align:right}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.f label{font-size:.62rem;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.in{border:1px solid var(--rest);border-radius:10px;background:#fff;padding:9px 12px;font-size:.85rem;font-weight:500;outline:none;width:100%}
+.in:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-wash)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.autobox{background:var(--panel);border-radius:12px;padding:10px 14px;margin-top:14px}
+.autobox .bh{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+.autoline{display:flex;justify-content:space-between;padding:5px 0;font-size:.78rem;border-top:1px dotted var(--hair)}
+.autoline:first-of-type{border-top:none}
+.autoline .k{color:var(--ink-3)}
+.autoline .v{font-weight:600}
+.autoline .v.bad{color:#C33D3A}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;font-size:.8rem;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+@media (max-width:1080px){.cols{grid-template-columns:1fr}.ws-b{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="panel">
+  <div class="hd">
+    <div>
+      <h1>Production machines &middot; Today &middot; Shift A</h1>
+      <div class="sub">One machine in focus. Status comes from entries, never assumed &mdash; sensor states appear only when sensors are connected.</div>
+    </div>
+    <button class="btn">Connect sensors</button>
+  </div>
+
+  <div class="cols">
+    <nav class="pane">
+      <div class="pane-h">Machines <span id="mcount"></span></div>
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">All</button>
+        <button data-f="rev">Needs attention</button>
+        <button data-f="await">Awaiting entry</button>
+        <button data-f="nop">No plan</button>
+      </div>
+      <div id="rail"></div>
+    </nav>
+
+    <main class="pane" id="ws"></main>
+
+    <aside class="pane">
+      <div class="pane-h">Needs action</div>
+      <div id="actions"></div>
+      <div class="quick" id="quick"></div>
+    </aside>
+  </div>
+</section>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script>
+//   data  
+// hist: 7 days [24..30 Jul] attainment % (null = no entry that day), out kg, lossPct
+function hd(att,out,lp){return{att:att,out:out,lp:lp};}
+var M=[
+ {id:"M-01",line:"Injection Line 1",loc:"Plant A &middot; Bay 1",grade:"G1",norm:6,plan:2000,input:2000,out:1820,bags:73,wt:25,at:"2:12 PM",
+  hist:[hd(82,1640,7.1),hd(91,1820,5.2),hd(88,1760,5.8),null,hd(94,1880,4.4),hd(86,1720,6.0),hd(91,1820,9.0)]},
+ {id:"M-02",line:"Film & Fiber Line",loc:"Plant A &middot; Bay 2",grade:"G3",norm:6,plan:1400,
+  hist:[hd(90,1260,5),hd(88,1230,5.5),hd(92,1290,4.8),hd(95,1330,4.1),hd(89,1250,5.2),hd(93,1300,4.6),null]},
+ {id:"M-03",line:"Compounding Line",loc:"Plant A &middot; Bay 3",grade:"G5",norm:6,plan:6000,input:5250,out:4800,bags:192,wt:25,at:"4:46 PM",
+  hist:[hd(82,4920,6.8),hd(91,5460,5.4),hd(88,5280,6.1),null,hd(94,5640,4.9),hd(86,5160,6.3),hd(80,4800,8.6)]},
+ {id:"M-04",line:"Transparent Products",loc:"Plant A &middot; Bay 4",grade:null,norm:6,plan:0,
+  hist:[hd(76,3800,7),null,hd(81,4050,6.4),hd(85,4250,5.8),null,hd(79,3950,6.6),null]},
+ {id:"M-05",line:"Injection Line 2",loc:"Plant A &middot; Bay 5",grade:"G1",norm:6,plan:1600,input:1600,out:1460,bags:58,wt:25,at:"1:58 PM",
+  hist:[hd(88,1410,6),hd(90,1440,5.5),hd(85,1360,6.8),hd(92,1470,4.9),hd(87,1390,6.2),hd(94,1500,4.2),hd(91,1460,8.8)]},
+ {id:"M-06",line:"Film Line 2",loc:"Plant B &middot; Bay 1",grade:null,norm:6,plan:0,
+  hist:[null,null,hd(80,1180,6.5),hd(84,1240,5.9),hd(82,1210,6.2),null,null]},
+ {id:"M-07",line:"Fiber Line 2",loc:"Plant B &middot; Bay 2",grade:"G3",norm:6,plan:1400,
+  hist:[hd(93,1300,4.4),hd(90,1260,5.1),hd(88,1230,5.6),hd(91,1270,4.9),hd(95,1330,3.9),hd(89,1250,5.3),null]},
+ {id:"M-08",line:"Compounding Line 2",loc:"Plant B &middot; Bay 3",grade:"G5",norm:6,plan:1100,input:1100,out:1020,bags:41,wt:25,at:"3:05 PM",
+  hist:[hd(85,940,6.5),hd(88,970,5.9),hd(90,990,5.2),hd(86,950,6.3),hd(92,1010,4.7),hd(89,980,5.5),hd(93,1020,7.3)]},
+ {id:"M-09",line:"Blow Molding Line 2",loc:"Plant B &middot; Bay 4",grade:"G4",norm:6,plan:1200,
+  hist:[hd(84,1010,6.7),hd(87,1040,6),hd(89,1070,5.4),null,hd(90,1080,5.1),hd(86,1030,6.2),null]},
+ {id:"M-10",line:"Clear Product Line 2",loc:"Plant B &middot; Bay 5",grade:null,norm:6,plan:0,
+  hist:[hd(81,970,6.4),hd(83,1000,6),null,hd(85,1020,5.7),hd(80,960,6.6),null,null]},
+ {id:"M-11",line:"Automotive Line 2",loc:"Plant B &middot; Bay 6",grade:"G5",norm:6,plan:400,input:400,out:372,bags:15,wt:25,at:"12:40 PM",
+  hist:[hd(90,360,5.5),hd(88,350,6),hd(92,370,4.8),hd(89,355,5.6),hd(94,375,4.1),hd(91,365,5),hd(93,372,7.0)]},
+ {id:"M-12",line:"Outdoor Products",loc:"Plant C &middot; Bay 1",grade:"G6",norm:6,plan:1200,input:1200,out:1150,bags:46,wt:25,at:"2:47 PM",
+  hist:[hd(92,1100,4.6),hd(90,1080,5.1),hd(94,1130,3.9),hd(91,1090,4.9),hd(88,1060,5.8),hd(95,1140,3.6),hd(96,1150,4.2)]},
+ {id:"M-13",line:"Masterbatch Line",loc:"Plant C &middot; Bay 2",grade:"G2",norm:6,plan:900,input:900,out:760,bags:30,wt:25,at:"3:52 PM",
+  hist:[hd(89,800,5.8),hd(91,820,5.2),hd(87,780,6.4),hd(90,810,5.5),hd(45,405,12.1),hd(88,790,6),hd(84,760,15.6)]},
+ {id:"M-14",line:"Recycling Line",loc:"Plant C &middot; Bay 3",grade:null,norm:6,plan:0,
+  hist:[null,hd(78,700,7.2),hd(80,720,6.8),null,hd(82,740,6.4),null,null]}
+];
+var DAYS=["24 Jul","25 Jul","26 Jul","27 Jul","28 Jul","29 Jul","30 Jul"];
+var sel="M-03", filt="all", hmetric="att";
+
+//   derived  
+function fmt(n){return n.toLocaleString('en-IN');}
+function lossKg(m){return m.input&&m.out?m.input-m.out:null;}
+function lossPct(m){var l=lossKg(m);return l!=null?100*l/m.input:null;}
+function attain(m){return m.out?Math.round(100*m.out/m.plan):null;}
+function excess(m){var lp=lossPct(m);return lp!=null&&lp>m.norm;}
+function status(m){
+  if(!m.plan)return"nop";
+  if(!m.out)return"await";
+  if(excess(m))return"rev";
+  return"sub";
+}
+var STL={sub:"Submitted this shift",await:"Awaiting entry",rev:"Needs review",nop:"No plan today"};
+
+//   rail  
+function renderRail(){
+  var list=M.filter(function(m){return filt==="all"||status(m)===filt;});
+  document.getElementById('mcount').textContent=list.length+" of 14";
+  var el=document.getElementById('rail');
+  el.innerHTML=list.length?list.map(function(m){
+    var st=status(m),a=attain(m);
+    return '<button class="mrow'+(sel===m.id?' on':'')+'" data-m="'+m.id+'">'+
+      '<span class="mid">'+m.id+'</span>'+
+      '<span class="att'+(a==null?' mut':'')+'">'+(a!=null?a+'%':'&mdash;')+'</span>'+
+      '<span class="mst '+st+'">'+({sub:"Submitted",await:"Awaiting",rev:"Excess loss",nop:"No plan"})[st]+'</span>'+
+    '</button>';
+  }).join(''):'<div class="rail-empty">No machines in this filter.</div>';
+  el.querySelectorAll('.mrow').forEach(function(b){
+    b.onclick=function(){sel=b.dataset.m;renderAll();};
+  });
+}
+
+//   workspace  
+function pvRow(label,kg,max,col,extra){
+  var w=max?Math.max(1,100*kg/max):0;
+  return '<span class="l">'+label+'</span><span class="b"><i style="width:'+w.toFixed(1)+'%;background:'+col+'"></i></span><span class="n'+(extra||'')+'">'+fmt(kg)+' kg</span>';
+}
+function renderWS(){
+  var m=M.filter(function(x){return x.id===sel;})[0];
+  var st=status(m),el=document.getElementById('ws');
+  var lk=lossKg(m),lp=lossPct(m),a=attain(m);
+  var latest=m.out?'Latest entry: '+m.at+' &middot; Manual &middot; by Vikram Singh':(m.plan?'No entry recorded for Shift A yet':'No approved allocation for today');
+
+  var h='<div class="ws-h"><div class="top">'+
+    '<span class="mid2">'+m.id+'   '+m.line+'</span>'+
+    '<span class="loc">'+m.loc+(m.grade?'   '+m.grade:'')+'</span>'+
+    '<span class="stchip '+st+'">'+STL[st]+'</span></div>'+
+    '<div class="latest">'+latest+'</div></div>';
+
+  h+='<div class="ws-b">';
+
+  // 1   current shift
+  h+='<div class="sec"><div class="sh">Current shift &middot; A</div>';
+  if(!m.plan){
+    h+='<div class="kv"><span class="k">Plan</span><span class="v mut">No allocation</span></div>'+
+       '<div class="kv"><span class="k">Entries</span><span class="v mut">&mdash;</span></div>';
+  }else{
+    h+='<div class="kv"><span class="k">Plan</span><span class="v">'+fmt(m.plan)+' kg</span></div>'+
+      '<div class="kv"><span class="k">Input recorded</span><span class="v'+(m.input?'':' mut')+'">'+(m.input?fmt(m.input)+' kg':'&mdash;')+'</span></div>'+
+      '<div class="kv"><span class="k">Output recorded</span><span class="v'+(m.out?'':' mut')+'">'+(m.out?fmt(m.out)+' kg':'&mdash;')+'</span></div>'+
+      '<div class="kv"><span class="k">Remaining vs plan</span><span class="v'+(m.out?'':' mut')+'">'+(m.out?fmt(m.plan-m.out)+' kg':'&mdash;')+'</span></div>'+
+      '<div class="kv"><span class="k">Attainment</span><span class="v'+(a!=null?'':' mut')+'">'+(a!=null?a+'%':'&mdash;')+'</span></div>'+
+      '<div class="kv"><span class="k">Loss</span><span class="v'+(lp!=null?(excess(m)?' bad':''):' mut')+'">'+(lp!=null?fmt(lk)+' kg &mdash; '+lp.toFixed(1)+'%':'&mdash;')+'</span></div>';
+    if(excess(m))h+='<div class="kv"><span class="k">Grade norm</span><span class="v warn">'+m.norm+'% allowed</span></div>';
+  }
+  h+='</div>';
+
+  // 2   plan vs actual
+  h+='<div class="sec"><div class="sh">Plan vs actual</div>';
+  if(!m.plan)h+='<div class="kv"><span class="k mut">Nothing planned on this machine today.</span></div>';
+  else{
+    h+='<div class="pv">'+
+      pvRow("Plan",m.plan,m.plan,"#B9C6D8")+
+      (m.out?pvRow("Output",m.out,m.plan,"#2E9E8B"):pvRow("Output",0,m.plan,"#2E9E8B"," mut"))+
+      (lk!=null?pvRow("Loss",lk,m.plan,excess(m)?"#EE6461":"#E9A02F"):"")+
+      (m.out?pvRow("Gap",m.plan-m.out,m.plan,"#E2E3E0"):"")+
+    '</div>';
+  }
+  h+='</div>';
+
+  // 3   entries
+  h+='<div class="sec"><div class="sh">Shift entries &middot; today</div>';
+  if(!m.plan){
+    h+='<div class="ent awaiting"><div class="et">No entries expected</div><div class="es">Allocate this machine in production planning to start recording.</div></div>';
+  }else{
+    if(m.out){
+      h+='<div class="ent"><div class="et">Shift A &middot; '+m.at+'<span class="src">Manual</span></div>'+
+        '<div class="es">Input '+fmt(m.input)+' kg &times; Output '+fmt(m.out)+' kg &times; '+m.bags+' bags &times; '+m.wt+' kg</div>'+
+        '<div class="esup">Supervisor   Vikram Singh</div>'+
+        '<div class="ea"><button data-edit="'+m.id+'">Edit</button></div></div>';
+    }else{
+      h+='<div class="ent awaiting"><div class="et">Shift A</div><div class="es">Awaiting entry</div>'+
+        '<div class="ea"><button data-edit="'+m.id+'">Record output</button></div></div>';
+    }
+    h+='<div class="ent awaiting"><div class="et">Shift B</div><div class="es">Starts 2:00 PM &middot; not yet due</div></div>';
+  }
+  h+='</div>';
+
+  // 4   history
+  h+='<div class="sec"><div class="sh">Seven-day history'+
+    '<span class="htoggle" id="ht">'+
+      '<button data-h="att"'+(hmetric==="att"?' class="on"':'')+'>Attainment</button>'+
+      '<button data-h="out"'+(hmetric==="out"?' class="on"':'')+'>Output</button>'+
+      '<button data-h="lp"'+(hmetric==="lp"?' class="on"':'')+'>Loss %</button>'+
+    '</span></div>';
+  var vals=m.hist.map(function(d){return d?d[hmetric==="att"?"att":hmetric==="out"?"out":"lp"]:null;});
+  var maxv=Math.max.apply(null,vals.filter(function(v){return v!=null;}).concat([1]));
+  h+='<div class="hist">'+m.hist.map(function(d,i){
+    if(!d)return '<div class="hcol"><span class="hval mut">&mdash;</span><span class="hbar miss" title="'+DAYS[i]+' &mdash; no entry"></span><span class="hday">'+DAYS[i].split(" ")[0]+'</span></div>';
+    var v=vals[i],hp=Math.max(6,74*v/maxv);
+    var col=hmetric==="lp"?(v>m.norm?"#EE6461":"#2E9E8B"):(hmetric==="att"&&v<60?"#E9A02F":"#2E9E8B");
+    var lab=hmetric==="out"?(v/1000).toFixed(1)+'T':v+(hmetric==="lp"?'%':'%');
+    return '<div class="hcol"><span class="hval">'+lab+'</span><span class="hbar" style="height:'+hp+'px;background:'+col+'" title="'+DAYS[i]+'   '+lab+'"></span><span class="hday">'+DAYS[i].split(" ")[0]+'</span></div>';
+  }).join('')+'</div></div>';
+
+  h+='</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openDrawer(b.dataset.edit);};});
+  el.querySelectorAll('#ht button').forEach(function(b){b.onclick=function(){hmetric=b.dataset.h;renderWS();};});
+}
+
+//   action rail  
+function renderActions(){
+  var m=M.filter(function(x){return x.id===sel;})[0];
+  var st=status(m),el=document.getElementById('actions'),h="";
+  if(st==="rev"){
+    h+='<div class="act sev-hi"><div class="at">Loss above norm</div><div class="as">'+lossPct(m).toFixed(1)+'% actual &middot; '+m.norm+'% allowed &middot; '+fmt(lossKg(m)-Math.round(m.input*m.norm/100))+' kg excess</div><div class="aa"><button data-edit="'+m.id+'">Review</button></div></div>';
+  }
+  if(st==="await"){
+    h+='<div class="act sev-hi"><div class="at">Entry not submitted</div><div class="as">'+fmt(m.plan)+' kg planned &middot; Shift A entry missing</div><div class="aa"><button data-edit="'+m.id+'">Record output</button></div></div>';
+  }
+  if(st==="nop"){
+    h+='<div class="act sev-md"><div class="at">No plan today</div><div class="as">This machine has no approved allocation for 30 Jul.</div><div class="aa"><button id="toplan">Open production planning</button></div></div>';
+  }
+  if(m.out){
+    h+='<div class="act"><div class="at">Entry source</div><div class="as">Manual &times; bags '+m.bags+' &times; '+m.wt+' kg = '+fmt(m.bags*m.wt)+' kg'+(m.bags*m.wt!==m.out?' &times; differs from entered output by '+fmt(Math.abs(m.out-m.bags*m.wt))+' kg':' &times; matches')+'</div></div>';
+  }
+  if(!h)h='<div class="act-ok">Nothing to act on for '+m.id+'.<br>Entry is in and within norms.</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openDrawer(b.dataset.edit);};});
+  var tp=document.getElementById('toplan');if(tp)tp.onclick=function(){toast("Would open Production Planning for "+m.id);};
+
+  var q=document.getElementById('quick');
+  q.innerHTML=(m.plan&&!m.out?'<button class="btn btn-dark" data-edit="'+m.id+'">Record output</button>':'')+
+    '<button class="btn">View full history</button>';
+  q.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openDrawer(m.id);};});
+}
+
+//   drawer  
+var scrim=document.getElementById('scrim'),drawer=document.getElementById('drawer');
+function closeDrawer(){scrim.classList.remove('open');drawer.classList.remove('open');}
+scrim.onclick=closeDrawer;
+function openDrawer(mid){
+  var m=M.filter(function(x){return x.id===mid;})[0];
+  var isNew=!m.out;
+  drawer.innerHTML='<div class="dr-h"><div><div class="t">'+(isNew?'Record shift output':'Edit shift entry')+'</div><div class="s">'+m.id+' &times; '+m.line+'</div></div><button class="x" id="drx">&times;</button></div>'+
+  '<div class="dr-b">'+
+   '<div class="pref"><span class="k">Date</span><span class="v">30 Jul 2026</span><span class="k">Shift</span><span class="v">A</span>'+
+    '<span class="k">Machine</span><span class="v">'+m.id+'</span><span class="k">Grade</span><span class="v">'+(m.grade||'&mdash;')+'</span>'+
+    '<span class="k">Plan</span><span class="v">'+fmt(m.plan)+' kg</span><span class="k">Supervisor</span><span class="v">Vikram Singh</span></div>'+
+   '<div class="f"><label>Input material (kg)</label><input class="in" id="fI" inputmode="numeric" value="'+(m.input||'')+'" placeholder="'+fmt(m.plan)+'"></div>'+
+   '<div class="pair"><div class="f"><label>Bag count</label><input class="in" id="fB" inputmode="numeric" value="'+(m.bags||'')+'"></div>'+
+   '<div class="f"><label>Bag weight (kg)</label><input class="in" id="fW" inputmode="numeric" value="'+(m.wt||25)+'"></div></div>'+
+   '<div class="f"><label>Confirmed output (kg)</label><input class="in" id="fO" inputmode="numeric" value="'+(m.out||'')+'" placeholder="defaults to bag calculation"></div>'+
+   '<div class="autobox"><div class="bh">Computed by the system</div>'+
+    '<div class="autoline"><span class="k">Bag calculation</span><span class="v" id="cB">&mdash;</span></div>'+
+    '<div class="autoline"><span class="k">Loss</span><span class="v" id="cL">&mdash;</span></div>'+
+    '<div class="autoline"><span class="k">Attainment</span><span class="v" id="cA">&mdash;</span></div>'+
+   '</div>'+
+   '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-teal" id="save" style="flex:1">Save shift entry</button></div>'+
+  '</div>';
+  scrim.classList.add('open');drawer.classList.add('open');
+  document.getElementById('drx').onclick=closeDrawer;
+  var fI=document.getElementById('fI'),fB=document.getElementById('fB'),fW=document.getElementById('fW'),fO=document.getElementById('fO');
+  function calc(){
+    var b=+fB.value||0,w=+fW.value||0,c=b*w;
+    if(isNew&&fO.dataset.t!=="1")fO.value=c||"";
+    var inp=+fI.value||0,out=+fO.value||0;
+    document.getElementById('cB').textContent=c?fmt(c)+' kg':'&mdash;';
+    var L=inp&&out?inp-out:null;
+    var lEl=document.getElementById('cL');
+    lEl.textContent=L!=null?fmt(L)+' kg &mdash; '+(100*L/inp).toFixed(1)+'%':'&mdash;';
+    lEl.className='v'+(L!=null&&100*L/inp>m.norm?' bad':'');
+    document.getElementById('cA').textContent=out&&m.plan?Math.round(100*out/m.plan)+'%':'&mdash;';
+  }
+  fI.oninput=calc;fB.oninput=calc;fW.oninput=calc;
+  fO.oninput=function(){fO.dataset.t="1";calc();};
+  calc();
+  document.getElementById('save').onclick=function(){
+    var inp=+fI.value||0,b=+fB.value||0,w=+fW.value||0,out=+fO.value||0;
+    if(!inp||!b||!out){toast("Input, bag count and output are needed");return;}
+    m.input=inp;m.bags=b;m.wt=w;m.out=out;m.at="now";
+    m.hist[6]=hd(Math.round(100*out/m.plan),out,+(100*(inp-out)/inp).toFixed(1));
+    closeDrawer();renderAll();
+    toast((isNew?"Entry recorded":"Entry updated")+" for "+m.id+" &mdash; loss and attainment computed");
+  };
+}
+
+//   misc  
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3400);}
+document.querySelectorAll('#filters button').forEach(function(b){
+  b.onclick=function(){filt=b.dataset.f;
+    document.querySelectorAll('#filters button').forEach(function(o){o.classList.toggle('on',o===b);});
+    var list=M.filter(function(m){return filt==="all"||status(m)===filt;});
+    if(list.length&&!list.some(function(m){return m.id===sel;}))sel=list[0].id;
+    renderAll();};
+});
+function renderAll(){renderRail();renderWS();renderActions();}
+renderAll();
+</script></body></html>
+
