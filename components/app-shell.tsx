@@ -1,26 +1,12 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
-  BarChart3,
-  Boxes,
-  Calculator,
-  CalendarRange,
-  ClipboardCheck,
-  Database,
-  Factory,
-  Gauge,
-  LayoutDashboard,
   LogOut,
   Menu,
-  Send,
-  Settings,
-  ShoppingCart,
-  Warehouse,
   X,
 } from "@/components/icons";
 import {
@@ -31,52 +17,30 @@ import {
 
 type ShellUser = { name: string; email: string; role: string };
 
-const navigationIcons: Record<string, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  "sales-planning": CalendarRange,
-  mrp: Calculator,
-  "production-planning": Factory,
-  procurement: ShoppingCart,
-  receiving: ClipboardCheck,
-  "factory-inventory": Warehouse,
-  "production-execution": Boxes,
-  "machine-dashboard": Gauge,
-  inventory: Database,
-  "inventory-visualization": Warehouse,
-  reports: BarChart3,
-  integrations: Database,
-  "email-outbox": Send,
-  settings: Settings,
-};
-
 function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
     <nav aria-label="Primary navigation" className="app-navigation">
       {SIDEBAR_SECTIONS.map((section) => (
-        <div key={section.id} className="app-navigation-group">
-          <div className="app-navigation-label">{section.label}</div>
+        <section key={section.id} className="app-navigation-group" aria-labelledby={`nav-${section.id}`}>
+          <h2 id={`nav-${section.id}`} className="app-navigation-label">{section.label}</h2>
           <ul className="app-navigation-list">
             {section.items.map((item) => {
-              const Icon = navigationIcons[item.id] ?? Boxes;
               const active = isSidebarItemActive(pathname, item.href);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-label={item.label}
                     aria-current={active ? "page" : undefined}
-                    title={item.label}
                     className="app-navigation-link"
                     onClick={onNavigate}
                   >
-                    <Icon aria-hidden="true" size={17} strokeWidth={active ? 2 : 1.5} />
-                    <span>{item.label}</span>
+                    {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </section>
       ))}
     </nav>
   );
@@ -85,11 +49,7 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 function Brand() {
   return (
     <Link href="/dashboard" className="app-brand" aria-label="PolyFlow dashboard">
-      <span className="app-brand-mark" aria-hidden="true"><Factory size={18} strokeWidth={1.8} /></span>
-      <span>
-        <strong>PolyFlow</strong>
-        <small>Operations ERP</small>
-      </span>
+      <strong>POLYFLOW</strong>
     </Link>
   );
 }
@@ -166,7 +126,9 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
           <span className="app-mobile-mark" aria-hidden="true">PF</span>
         </header>
 
-        <main id="main-content" className="app-main" tabIndex={-1}>{children}</main>
+        <main id="main-content" className="app-main" tabIndex={-1}>
+          <div className="app-content-panel">{children}</div>
+        </main>
       </div>
 
       <dialog

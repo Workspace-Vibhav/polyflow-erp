@@ -13,6 +13,7 @@ test("sidebar exposes the ERP navigation links", () => {
     SIDEBAR_ITEMS.map(({ href, label }) => [href, label]),
     [
       ["/dashboard", "Dashboard"],
+      ["/bom", "BOM workspace"],
       ["/sales-planning", "Sales planning"],
       ["/mrp", "MRP & supply"],
       ["/production-planning", "Production planning"],
@@ -29,10 +30,11 @@ test("sidebar exposes the ERP navigation links", () => {
       ["/settings", "Settings"],
     ],
   );
-  assert.equal(SIDEBAR_ITEMS.length, 15);
-  assert.equal(new Set(SIDEBAR_ITEMS.map((item) => item.href)).size, 15);
+  assert.equal(SIDEBAR_ITEMS.length, 16);
+  assert.equal(new Set(SIDEBAR_ITEMS.map((item) => item.href)).size, 16);
   assert.deepEqual(SIDEBAR_SECTIONS.map((section) => section.label), [
     "Overview",
+    "Formulation",
     "Planning",
     "Operations",
     "Inventory",

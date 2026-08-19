@@ -22,8 +22,16 @@ const workspaceDocuments = [
 ];
 
 async function verifyInterface() {
-  assert.equal(SIDEBAR_ITEMS.length, 15, "The app shell must expose all authenticated routes");
+  assert.equal(SIDEBAR_ITEMS.length, 16, "The app shell must expose all authenticated routes");
   assert.equal(new Set(SIDEBAR_ITEMS.map(({ href }) => href)).size, SIDEBAR_ITEMS.length);
+  assert.equal(
+    SIDEBAR_ITEMS.some(({ href, label }) => href === "/bom" && label === "BOM workspace"),
+    true,
+    "The BOM workspace must be reachable before downstream MRP planning",
+  );
+
+  const bomPage = await readFile(path.join(root, "app", "(erp)", "bom", "page.tsx"), "utf8");
+  assert.match(bomPage, /BomWorkspace/);
 
   const wrangler = JSON.parse(await readFile(path.join(root, "wrangler.jsonc"), "utf8")) as {
     assets?: {

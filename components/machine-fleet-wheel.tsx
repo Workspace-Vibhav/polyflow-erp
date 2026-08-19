@@ -121,7 +121,7 @@ export function MachineFleetWheel({ model, dates, periodLabel }: { model: Machin
   const dateRange = weekStart && weekEnd ? `${formatDay(weekStart)} to ${formatDay(weekEnd)}` : "the selected week";
 
   return (
-    <section className="mt-8 overflow-hidden rounded-xl border border-[var(--line)] bg-white p-5 shadow-none" aria-labelledby="machine-fleet-title">
+    <section className="dashboard-machine-panel overflow-hidden rounded-xl p-5" aria-labelledby="machine-fleet-title">
       <div className="flex flex-wrap items-start justify-between gap-4 px-1 pb-5">
         <div>
           <h2 id="machine-fleet-title" className="text-[1.35rem] font-semibold tracking-tight text-[#212429]">Machine fleet · last 7 days</h2>

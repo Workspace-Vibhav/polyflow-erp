@@ -17,6 +17,11 @@ export const SIDEBAR_SECTIONS: readonly SidebarSection[] = [
     items: [{ id: "dashboard", href: "/dashboard", label: "Dashboard" }],
   },
   {
+    id: "formulation",
+    label: "Formulation",
+    items: [{ id: "bom", href: "/bom", label: "BOM workspace" }],
+  },
+  {
     id: "planning",
     label: "Planning",
     items: [

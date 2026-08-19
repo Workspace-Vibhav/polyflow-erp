@@ -44,16 +44,16 @@ export function ExecutiveDashboardKpis({ kpis }: { kpis: DashboardKpi[] }) {
   return (
     <section
       aria-labelledby="executive-dashboard-heading"
-      className="mb-8"
+      className="dashboard-overview-panel"
       style={{
         fontFamily: "var(--font-dm-sans), 'DM Sans', sans-serif",
         letterSpacing: "-0.005em",
       }}
     >
-      <header className="border-b border-[var(--line)] pb-6">
+      <header className="dashboard-overview-header">
         <h1
           id="executive-dashboard-heading"
-          className="text-balance text-[1.75rem] font-bold leading-[1.15] tracking-[-0.035em] text-[var(--ink)]"
+          className="text-balance text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.035em] text-[var(--ink)]"
         >
           Executive dashboard
         </h1>

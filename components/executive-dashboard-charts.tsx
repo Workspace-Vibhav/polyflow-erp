@@ -224,7 +224,7 @@ export function AgingBreakdown({
     <section className="card overflow-hidden">
       <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
         <div>
-          <h2 className="font-bold text-slate-950">{title}</h2>
+          <h2 className="font-semibold text-slate-950">{title}</h2>
           <p className="mt-1 text-xs text-slate-500">{description}</p>
         </div>
         <div className="shrink-0 text-right">

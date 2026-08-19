@@ -4,6 +4,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (
     pathname === "/login"
+    || pathname === "/bom-preview"
     || pathname.startsWith("/api/")
     || pathname.startsWith("/_next/")
     || pathname === "/favicon.ico"
