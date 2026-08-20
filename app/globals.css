@@ -1941,7 +1941,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .app-navigation-link[aria-current="page"] {
   background: transparent;
   color: #202329;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .app-brand {

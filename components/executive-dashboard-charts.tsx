@@ -102,7 +102,7 @@ export function TrendComparisonChart({
           <p className="mt-1.5 max-w-[52ch] text-[0.78rem] leading-[1.5] text-[var(--ink-muted)]">{description}</p>
         </div>
         {latest && (
-          <div className="shrink-0 text-right">
+          <div className="shrink-0 text-left">
             <div className="text-[0.63rem] font-semibold uppercase tracking-[0.13em] text-[#a3a9b3]">Latest attainment</div>
             <div className="mt-1 text-[1.55rem] font-semibold tracking-[-0.03em]" style={{ color: attainmentColor }}>
               {formatNumber(completion, 1)}%
