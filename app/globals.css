@@ -1744,7 +1744,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .bom2-grade-copy p { margin: 3px 0 0; color: var(--bom-muted); font-size: .73rem; }
 .bom2-grade-actions { display: flex; gap: 8px; margin-left: auto; }
 .bom2-btn { min-height: 34px; border: 1px solid var(--bom-line); border-radius: 999px; padding: 7px 15px; background: #fff; font-size: .76rem; font-weight: 650; cursor: pointer; }
-.bom2-page .bom2-grade-actions .bom2-btn { font-family: inherit; font-size: .875rem; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.bom2-page .bom2-grade-actions .bom2-btn,
+.bom2-page .bom2-impact-action { font-family: inherit; font-size: .75rem; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
 .bom2-btn:hover { border-color: var(--bom-faint); }
 .bom2-btn:disabled { cursor: not-allowed; opacity: .45; }
 .bom2-page .bom2-btn-dark { border-color: var(--bom-slate); background: var(--bom-slate); color: #fff; }
