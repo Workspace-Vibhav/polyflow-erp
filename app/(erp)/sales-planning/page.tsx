@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, RefreshCw, CalendarRange, X } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { createSeededBomWorkspace } from "@/lib/bom-demo";
+import { calculateBomMetrics, calculateMaterialRequirement } from "@/lib/bom";
 
 type Grade = { id: string; code: string; name: string };
 type Line = {
@@ -60,6 +62,112 @@ type SalesPlanningReport = {
   achievedTon: number;
 };
 type ViewMode = "grade" | "person";
+type BomOption = { id: string; label: string };
+type PendingBomSelection = { gradeCode: string; recipeId: string; targetTon: number };
+
+const SEEDED_BOM_WORKSPACE = createSeededBomWorkspace();
+const SEEDED_BOM_OPTIONS = Object.fromEntries(
+  SEEDED_BOM_WORKSPACE.grades.map((grade) => [
+    grade.code,
+    grade.recipes.map((recipe) => ({
+      id: recipe.id,
+      label: `${recipe.version} · ${recipe.status === "Active" ? "Default" : "Draft"}`,
+    })),
+  ]),
+) as Record<string, BomOption[]>;
+
+function bomOptionsForGrade(gradeCode: string): BomOption[] {
+  return SEEDED_BOM_OPTIONS[gradeCode] || [{ id: `${gradeCode.toLowerCase()}-v1`, label: "V1 · Default" }];
+}
+
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+function BomImpactDialog({
+  selection,
+  onCancel,
+  onConfirm,
+}: {
+  selection: PendingBomSelection;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [onCancel]);
+
+  const grade = SEEDED_BOM_WORKSPACE.grades.find((item) => item.code === selection.gradeCode);
+  const recipe = grade?.recipes.find((item) => item.id === selection.recipeId);
+  if (!grade || !recipe) return null;
+
+  const metrics = calculateBomMetrics({
+    sellingPricePerKg: grade.sellingPricePerKg,
+    targetTon: selection.targetTon,
+    lines: recipe.lines.map((line) => ({
+      qtyPerTonKg: line.qtyPerTonKg,
+      ratePerKg: line.material.baseRatePerKg,
+    })),
+  });
+  const requirements = recipe.lines.map((line) => calculateMaterialRequirement({
+    qtyPerTonKg: line.qtyPerTonKg,
+    targetTon: selection.targetTon,
+    inventoryKg: SEEDED_BOM_WORKSPACE.rawInventoryByMaterial[line.materialId] || 0,
+  }));
+  const requiredKg = requirements.reduce((sum, item) => sum + item.requiredKg, 0);
+  const shortfallKg = requirements.reduce((sum, item) => sum + item.shortfallKg, 0);
+  const coverage = requiredKg ? ((requiredKg - shortfallKg) / requiredKg) * 100 : 100;
+  const maxLeadTime = Math.max(0, ...recipe.lines.map((line) => line.material.leadTimeDays));
+  const leadRisk = maxLeadTime >= 8 ? "High" : maxLeadTime >= 5 ? "Medium" : maxLeadTime ? "Low" : "None";
+  const riskTone = leadRisk === "High" ? "bg-[#FBEAE9] text-[#C33D3A]" : leadRisk === "Medium" ? "bg-[#FBF0DC] text-[#B27716]" : "bg-[#EAF4F1] text-[#1F7A6A]";
+
+  const ImpactRow = ({ label, value, tone = "text-[#212429]" }: { label: string; value: string; tone?: string }) => (
+    <div className="flex items-center justify-between gap-5 py-2 text-sm">
+      <span className="text-[#A3A9B3]">{label}</span>
+      <strong className={`text-right font-semibold tabular-nums ${tone}`}>{value}</strong>
+    </div>
+  );
+
+  return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/20 p-4 sm:justify-end sm:p-7" role="presentation" onMouseDown={onCancel}>
+    <section className="w-full max-w-[350px] rounded-2xl bg-white p-6 shadow-[0_20px_60px_rgba(24,28,34,.18)]" role="dialog" aria-modal="true" aria-labelledby="sales-bom-impact-title" onMouseDown={(event) => event.stopPropagation()}>
+      <header className="mb-3 flex items-start justify-between gap-4">
+        <div>
+          <div className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[#A3A9B3]">BOM impact</div>
+          <h2 id="sales-bom-impact-title" className="mt-1 text-lg font-semibold tracking-[-0.02em] text-[#212429]">{grade.code} · {recipe.version}</h2>
+          <p className="mt-1 text-xs text-[#666D78]">{grade.name} · {formatTon(selection.targetTon)} target</p>
+        </div>
+        <button type="button" aria-label="Close BOM impact" onClick={onCancel} className="grid h-8 w-8 place-items-center rounded-full bg-[#F6F6F4] text-[#666D78] hover:text-[#212429]"><X size={15} /></button>
+      </header>
+
+      <div className="border-t border-[#EDEDEB] pt-2">
+        <ImpactRow label="Selected version" value={recipe.version} />
+        <ImpactRow label="Material cost / T" value={formatCurrency(metrics.costPerTon)} />
+        <ImpactRow label="RM availability" value={`${coverage.toFixed(0)}%`} tone={coverage >= 90 ? "text-[#1F7A6A]" : coverage >= 75 ? "text-[#B27716]" : "text-[#C33D3A]"} />
+        <ImpactRow label="Purchase needed" value={`${(shortfallKg / 1000).toFixed(1)} T`} tone={shortfallKg ? "text-[#B95F24]" : "text-[#1F7A6A]"} />
+        <div className="flex items-center justify-between gap-5 py-2 text-sm"><span className="text-[#A3A9B3]">Lead-time risk</span><strong className={`rounded-full px-3 py-1 text-xs font-semibold ${riskTone}`}>{leadRisk}</strong></div>
+      </div>
+
+      <div className="mt-3 border-t border-[#EDEDEB] pt-3">
+        <div className="mb-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[#A3A9B3]">At {formatTon(selection.targetTon)} production</div>
+        <ImpactRow label="Material spend" value={formatCurrency(metrics.targetCost)} />
+        <ImpactRow label="Gross margin" value={`${metrics.grossMarginPct.toFixed(1)}%`} tone={metrics.grossMarginPct >= 20 ? "text-[#1F7A6A]" : "text-[#B95F24]"} />
+      </div>
+
+      <div className="mt-4 flex gap-2 border-t border-[#EDEDEB] pt-4">
+        <button type="button" onClick={onCancel} className="min-h-10 flex-1 rounded-lg border border-[#E2E3E0] bg-white px-4 text-sm font-semibold text-[#666D78] hover:border-[#A3A9B3]">Cancel</button>
+        <button type="button" onClick={onConfirm} className="min-h-10 flex-1 rounded-lg bg-[#2E3238] px-4 text-sm font-semibold text-white hover:bg-[#1B1E22]">Use this BOM</button>
+      </div>
+    </section>
+  </div>;
+}
 
 async function fetchSalesPlanningData(): Promise<SalesPlanningData> {
   const response = await fetch("/api/sales-plans", { cache: "no-store" });
@@ -206,6 +314,8 @@ export default function SalesPlanningPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("grade");
   const [paceRange, setPaceRange] = useState<"This month" | "Rolling 90d">("This month");
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [bomSelectionByGrade, setBomSelectionByGrade] = useState<Record<string, string>>({});
+  const [pendingBomSelection, setPendingBomSelection] = useState<PendingBomSelection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -507,7 +617,7 @@ export default function SalesPlanningPage() {
             </div>
             <div className="overflow-x-auto">
               {viewMode === "grade" ? <table className="w-full min-w-[650px] border-collapse text-left">
-                <thead><tr>{["Grade", "Target & progress", "Target", "Stock", "To produce", "Achieved"].map((heading) => <th key={heading} className={heading === "Grade" || heading === "Target & progress" ? "px-0 pb-3 text-left text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#A3A9B3]" : "pb-3 pl-[18px] text-right text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#A3A9B3]"}>{heading}</th>)}</tr></thead>
+                <thead><tr>{["Grade", "Target & progress", "Target", "Stock", "To produce", "BOM"].map((heading) => <th key={heading} className={heading === "Grade" || heading === "Target & progress" ? "px-0 pb-3 text-left text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#A3A9B3]" : "pb-3 pl-[18px] text-right text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#A3A9B3]"}>{heading}</th>)}</tr></thead>
                 <tbody>
                   {loading ? <tr><td colSpan={6} className="py-5 text-center text-sm text-[#666D78]">Loading…</td></tr> : report.gradeRows.length ? report.gradeRows.map((row) => {
                     const stock = Math.max(0, row.targetTon - row.balanceTon);
@@ -517,11 +627,25 @@ export default function SalesPlanningPage() {
                       <td className="border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-medium tabular-nums" style={{ borderColor: HAIRLINE }}>{formatTon(row.targetTon)}</td>
                       <td className={stock ? "border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-medium text-[#C98518] tabular-nums" : "border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-medium text-[#A3A9B3] tabular-nums"} style={{ borderColor: HAIRLINE }}>{stock ? formatTon(stock) : "—"}</td>
                       <td className="border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-medium tabular-nums" style={{ borderColor: HAIRLINE }}>{formatTon(row.balanceTon)}</td>
-                      <td className={row.achievedTon > 0 ? "border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-semibold tabular-nums" : "border-t py-[15px] pl-[18px] text-right text-[0.88rem] font-normal text-[#A3A9B3] tabular-nums"} style={{ borderColor: HAIRLINE }}>{percent(row.achievedTon, row.targetTon).toFixed(0)}%</td>
+                      <td className="border-t py-[15px] pl-[18px] text-right" style={{ borderColor: HAIRLINE }}>
+                        <label className="sr-only" htmlFor={`bom-${row.code}`}>BOM version for {row.code} {row.name}</label>
+                        <select
+                          id={`bom-${row.code}`}
+                          value={bomSelectionByGrade[row.code] || bomOptionsForGrade(row.code)[0].id}
+                          onChange={(event) => setPendingBomSelection({
+                            gradeCode: row.code,
+                            recipeId: event.target.value,
+                            targetTon: row.targetTon,
+                          })}
+                          className="min-h-8 max-w-[9.5rem] rounded-full border border-[#E2E3E0] bg-white px-3 py-1.5 text-[0.72rem] font-medium text-[#212429] outline-none transition-[border-color,box-shadow] hover:border-[#A3A9B3] focus:border-[#2E9E8B] focus:shadow-[0_0_0_3px_#EAF4F1]"
+                        >
+                          {bomOptionsForGrade(row.code).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                        </select>
+                      </td>
                     </tr>;
                   }) : <tr><td colSpan={6} className="py-7 text-center text-sm text-[#666D78]">No commitments yet.</td></tr>}
                 </tbody>
-                {!!report.gradeRows.length && <tfoot><tr><td className="border-t-[1.5px] border-[#212429] pt-4 text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#666D78]">Plan total</td><td className="border-t-[1.5px] border-[#212429] pt-4" /><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold tabular-nums">{formatTon(report.targetTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold text-[#C98518] tabular-nums">{formatTon(report.fgAppliedTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold tabular-nums">{formatTon(report.balanceTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold tabular-nums">{percent(report.achievedTon, report.targetTon).toFixed(0)}%</td></tr></tfoot>}
+                {!!report.gradeRows.length && <tfoot><tr><td className="border-t-[1.5px] border-[#212429] pt-4 text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#666D78]">Plan total</td><td className="border-t-[1.5px] border-[#212429] pt-4" /><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold tabular-nums">{formatTon(report.targetTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold text-[#C98518] tabular-nums">{formatTon(report.fgAppliedTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right font-semibold tabular-nums">{formatTon(report.balanceTon)}</td><td className="border-t-[1.5px] border-[#212429] pt-4 pl-[18px] text-right text-[0.72rem] font-medium text-[#A3A9B3]">Per grade</td></tr></tfoot>}
               </table> : <table className="w-full min-w-[650px] border-collapse text-left">
                 <thead><tr>{["Salesperson", "Grades", "Sales Target", "FG Allocated", "Balance to Produce", "Target Achieved"].map((heading) => <th key={heading} className="pb-3 pl-[18px] text-right text-[0.64rem] font-semibold uppercase tracking-[0.13em] text-[#A3A9B3] first:pl-0 first:text-left">{heading}</th>)}</tr></thead>
                 <tbody>
@@ -587,6 +711,18 @@ export default function SalesPlanningPage() {
           </form>
         </section>}
       </div>}
+
+      {pendingBomSelection && <BomImpactDialog
+        selection={pendingBomSelection}
+        onCancel={() => setPendingBomSelection(null)}
+        onConfirm={() => {
+          setBomSelectionByGrade((current) => ({
+            ...current,
+            [pendingBomSelection.gradeCode]: pendingBomSelection.recipeId,
+          }));
+          setPendingBomSelection(null);
+        }}
+      />}
     </div>
   );
 

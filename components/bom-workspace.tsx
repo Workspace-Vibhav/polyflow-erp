@@ -73,7 +73,7 @@ export function BomWorkspace() {
       else if (before && !after) rows.push({ label: "Removed material", old: before.material.name, next: "—" });
       else if (before && after) {
         if (before.materialId !== after.materialId) rows.push({ label: before.material.type, old: before.material.name, next: after.material.name });
-        if (before.qtyPerTonKg !== after.qtyPerTonKg) rows.push({ label: `${after.material.type} share`, old: `${number(before.percentage, 1)}%`, next: `${number(after.percentage, 1)}%` });
+        if (before.qtyPerTonKg !== after.qtyPerTonKg) rows.push({ label: `${after.material.type} quantity`, old: `${number(before.percentage, 1)} T`, next: `${number(after.percentage, 1)} T` });
       }
     }
     if (activeMetrics.costPerTon !== selectedMetrics.costPerTon) rows.push({ label: "Material cost / T", old: money(activeMetrics.costPerTon), next: money(selectedMetrics.costPerTon) });
@@ -183,7 +183,7 @@ export function BomWorkspace() {
                 materials={data.materials}
                 costPerTon={activeMetrics.costPerTon}
                 valid
-                validationMessage="Composition sums to 100%"
+                validationMessage="Formulation quantity totals 100 T"
                 onMaterialChange={() => undefined}
                 onQuantityChange={() => undefined}
                 onDelete={() => undefined}
@@ -199,7 +199,7 @@ export function BomWorkspace() {
                 materials={data.materials}
                 costPerTon={selectedMetrics.costPerTon}
                 valid={validation.valid}
-                validationMessage={validation.valid ? "Composition sums to 100%" : validation.errors[0]}
+                validationMessage={validation.valid ? "Formulation quantity totals 100 T" : "Formulation quantity must total 100 T"}
                 onMaterialChange={(lineId, materialId, qtyPerTonKg) => mutate({ action: "updateLine", recipeId: selectedRecipe.id, lineId, materialId, qtyPerTonKg })}
                 onQuantityChange={(lineId, materialId, qtyPerTonKg) => mutate({ action: "updateLine", recipeId: selectedRecipe.id, lineId, materialId, qtyPerTonKg })}
                 onDelete={(lineId) => mutate({ action: "deleteLine", recipeId: selectedRecipe.id, lineId })}
@@ -241,8 +241,8 @@ export function BomWorkspace() {
           <div><h2 id="effective-bom-heading">Effective BOM</h2><p>{grade.code} · {grade.name} · Effective version: {activeRecipe.version}</p></div>
           <span>Default</span>
         </div>
-        <div className="bom2-effective-table-wrap"><table><thead><tr><th>Material</th><th>Share</th><th>Rate / kg</th><th>Cost / T</th></tr></thead><tbody>
-          {activeRecipe.lines.map((line) => <tr key={line.id}><td>{line.material.name}</td><td>{number(line.percentage, 1)}%</td><td>{money(line.material.baseRatePerKg, 2)}</td><td>{money((line.percentage / 100) * line.material.baseRatePerKg * 1000)}</td></tr>)}
+        <div className="bom2-effective-table-wrap"><table><thead><tr><th>Material</th><th>Qty (T)</th><th>Rate / kg</th><th>Cost / T</th></tr></thead><tbody>
+          {activeRecipe.lines.map((line) => <tr key={line.id}><td>{line.material.name}</td><td>{number(line.percentage, 1)} T</td><td>{money(line.material.baseRatePerKg, 2)}</td><td>{money((line.percentage / 100) * line.material.baseRatePerKg * 1000)}</td></tr>)}
         </tbody></table></div>
       </section>
     </section>
@@ -297,19 +297,19 @@ function FormulationCard({
       <div><h3>{recipe.version} · {recipe.status === "Active" ? "Approved" : "Draft"}</h3><p>{editable ? "Proposed formulation" : "Current effective BOM"}</p></div>
       <div><span className={`bom2-badge ${editable ? "draft" : "approved"}`}>{editable ? "Draft" : "Approved"}</span>{!editable && <span className="bom2-badge default">Default</span>}</div>
     </header>
-    <div className="bom2-editor-row bom2-editor-head"><span>Material</span><span>%</span><span>Rate / kg</span><span>Cost / T</span><span /></div>
+    <div className="bom2-editor-row bom2-editor-head"><span>Material</span><span>Qty (T)</span><span>Rate / kg</span><span>Cost / T</span><span /></div>
     {recipe.lines.map((line) => <div key={line.id} className="bom2-editor-row">
       <div>{editable ? <select value={line.materialId} aria-label={`Material for line ${line.lineNo}`} onChange={(event) => onMaterialChange(line.id, event.target.value, line.qtyPerTonKg)}>
         {materials.map((material) => <option key={material.id} value={material.id} disabled={usedIds.has(material.id) && material.id !== line.materialId}>{material.name}</option>)}
       </select> : <strong>{line.material.name}</strong>}</div>
-      <div>{editable ? <input type="number" min="0.1" max="100" step="0.1" aria-label={`Share for ${line.material.name}`} defaultValue={line.percentage} onBlur={(event) => onQuantityChange(line.id, line.materialId, Number(event.currentTarget.value) * 10)} /> : number(line.percentage, 1)}</div>
+      <div>{editable ? <input type="number" min="0.1" max="100" step="0.1" aria-label={`Quantity in tons for ${line.material.name}`} defaultValue={line.percentage} onBlur={(event) => onQuantityChange(line.id, line.materialId, Number(event.currentTarget.value) * 10)} /> : number(line.percentage, 1)}</div>
       <div>{money(line.material.baseRatePerKg, 2)}</div>
       <div><strong>{money((line.percentage / 100) * line.material.baseRatePerKg * 1000)}</strong></div>
       <div>{editable && <button type="button" aria-label={`Remove ${line.material.name}`} onClick={() => onDelete(line.id)}><X size={14} /></button>}</div>
     </div>)}
     {editable && <button type="button" className="bom2-add-material" onClick={onAdd}><Plus size={13} /> Add material</button>}
     <div className={`bom2-composition ${valid ? "is-valid" : "is-invalid"}`}>{validationMessage}{valid && " ✓"}</div>
-    <div className="bom2-form-summary"><span><small>Material cost / T</small><strong>{money(costPerTon)}</strong></span><span><small>Composition</small><strong>{number(recipe.lines.reduce((sum, line) => sum + line.percentage, 0), 1)}%</strong></span><span><small>Materials</small><strong>{recipe.lines.length}</strong></span></div>
+    <div className="bom2-form-summary"><span><small>Material cost / T</small><strong>{money(costPerTon)}</strong></span><span><small>Total quantity</small><strong>{number(recipe.lines.reduce((sum, line) => sum + line.percentage, 0), 1)} T</strong></span><span><small>Materials</small><strong>{recipe.lines.length}</strong></span></div>
     {editable && <div className="bom2-form-actions"><button type="button" className="bom2-btn" onClick={onSave}>Save draft</button><button type="button" className="bom2-btn" onClick={onValidate}>Validate</button><button type="button" className="bom2-btn bom2-btn-dark" disabled={!valid} onClick={onApprove}>Approve version</button><button type="button" className="bom2-btn bom2-btn-danger" onClick={onDiscard}>Discard</button></div>}
   </section>;
 }
